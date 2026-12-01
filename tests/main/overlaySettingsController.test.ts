@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  isArbiSummaryOverlayEnabled,
+  isRelicRecommendationOverlayEnabled,
+  isRelicRewardsOverlayEnabled,
+  isRivenOverlayEnabled,
+  isTradeNotificationOverlayEnabled,
   OVERLAY_SETTINGS_DEFAULTS,
   overlaysStartInteractive,
 } from "../../config/runtime/overlaySettings";
@@ -12,6 +17,7 @@ function buildController() {
     overlayHotkeyRegistered: null,
     overlayInteractionHotkeyRegistered: null,
     rivenRescanHotkeyRegistered: null,
+    overlaysToggleHotkeyRegistered: null,
   };
 
   const registerCallbacks = new Map<string, () => void>();
@@ -45,6 +51,7 @@ function buildController() {
     onRelicRewardTrigger: vi.fn(),
     onToggleOverlayInteractionMode: vi.fn(),
     onRivenRescanTrigger: vi.fn(),
+    onOverlaysToggleTrigger: vi.fn(),
     configureWarframeLifecycle: vi.fn(async (_enabled: boolean) => {}),
   };
 
@@ -582,6 +589,48 @@ describe("overlay settings controller", () => {
     expect(controller.normalizeOverlaySettings({ rivenRescanHotkey: "f6" }).rivenRescanHotkey).toBe(
       "F6",
     );
+  });
+
+  it("registers the overlays toggle hotkey (F10 by default) and releases it cleanly", () => {
+    const { controller, deps, ctx, registerCallbacks } = buildController();
+    controller.setHotkeysActive(true);
+
+    const accelerator = String(OVERLAY_SETTINGS_DEFAULTS.overlaysToggleHotkey);
+    expect(accelerator).toBe("F10");
+    expect(ctx.overlaysToggleHotkeyRegistered).toBe(accelerator);
+    registerCallbacks.get(accelerator)?.();
+    expect(deps.onOverlaysToggleTrigger).toHaveBeenCalledWith("hotkey");
+
+    controller.setHotkeysActive(false);
+    expect(deps.globalShortcut.unregister).toHaveBeenCalledWith(accelerator);
+    expect(ctx.overlaysToggleHotkeyRegistered).toBeNull();
+  });
+
+  it("normalizes overlaysToggleHotkey and disables every overlay when overlaysEnabled is false", () => {
+    const { controller } = buildController();
+    expect(
+      controller.normalizeOverlaySettings({ overlaysToggleHotkey: "" }).overlaysToggleHotkey,
+    ).toBe("F10");
+    expect(
+      controller.normalizeOverlaySettings({ overlaysToggleHotkey: "ctrl+f10" })
+        .overlaysToggleHotkey,
+    ).toBe("Control+F10");
+
+    const muted = {
+      ...OVERLAY_SETTINGS_DEFAULTS,
+      overlaysEnabled: false,
+      rivenOverlayEnabled: false,
+    };
+    expect(isRelicRewardsOverlayEnabled(muted)).toBe(false);
+    expect(isRelicRecommendationOverlayEnabled(muted)).toBe(false);
+    expect(isTradeNotificationOverlayEnabled(muted)).toBe(false);
+    expect(isRivenOverlayEnabled(muted)).toBe(false);
+    expect(isArbiSummaryOverlayEnabled(muted)).toBe(false);
+
+    // Re-enabling the master switch restores individual toggles untouched.
+    const unmuted = { ...muted, overlaysEnabled: true };
+    expect(isRelicRewardsOverlayEnabled(unmuted)).toBe(true);
+    expect(isRivenOverlayEnabled(unmuted)).toBe(false);
   });
 
   it("holds no global shortcut until the game gate opens, releases when it closes", () => {

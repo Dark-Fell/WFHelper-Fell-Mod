@@ -78,6 +78,7 @@ import {
   OVERLAY_GET_DETECTED_UI_SCALE,
   WARFRAME_UI_SCALE_UPDATED,
   RIVEN_SIMILAR_AUCTIONS,
+  OVERLAYS_ENABLED_UPDATED,
   OPEN_EXTERNAL,
   LOG_WARN,
   NOTIFICATION_HISTORY_GET,
@@ -392,6 +393,10 @@ try {
     onRivenSimilarAuctions: ipcDataBridge<IpcEventMap["riven-similar-auctions"]>(
       ipcRenderer,
       RIVEN_SIMILAR_AUCTIONS,
+    ),
+    onOverlaysEnabledUpdated: ipcDataBridge<IpcEventMap["overlays-enabled-updated"]>(
+      ipcRenderer,
+      OVERLAYS_ENABLED_UPDATED,
     ),
     onArbiOpenRun: ipcDataBridge<IpcEventMap["arbi-open-run"]>(ipcRenderer, ARBI_OPEN_RUN),
 
