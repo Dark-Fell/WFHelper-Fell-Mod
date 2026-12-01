@@ -25,7 +25,10 @@
   $: appName = $themeSettings.branding.appName || DEFAULT_APP_NAME;
 
   let helperStatus: HelperStatus | null = null;
-  let withoutInventory = false;
+  let inventorySource: string | null = null;
+  let runningHelper = false;
+  $: withoutInventory = inventorySource === "none";
+  $: isHelperSource = inventorySource === "helper";
 
   // Show just the clock time, plus the date once the data is over a day old.
   function formatHelperTime(ms: number | null, localeCode: string): string {
@@ -79,17 +82,40 @@
     return "bg-danger";
   }
 
+  $: helperRefreshing = runningHelper || (!withoutInventory && (helperStatus?.running ?? false));
   $: statusMessage = withoutInventory
     ? { key: "settings.inventorySourceNone" as const }
-    : helperStatusMessage(helperStatus, helperInventoryIsOld, $locale);
+    : helperRefreshing
+      ? { key: "titlebar.status.refreshing" as const }
+      : helperStatusMessage(helperStatus, helperInventoryIsOld, $locale);
   $: helperStatusText = $tr(statusMessage.key, statusMessage.params);
-  $: helperTooltipText = $tr(
+  $: helperBaseTooltip = $tr(
     withoutInventory ? "setup.source.none.desc" : helperTooltipKey(helperStatus),
   );
+  $: helperTooltipText = isHelperSource
+    ? helperRefreshing
+      ? $tr("titlebar.status.refreshing")
+      : `${helperBaseTooltip} - ${$tr("titlebar.tooltip.clickToRefresh")}`
+    : helperBaseTooltip;
   $: helperDotClass = withoutInventory
     ? "bg-text-muted"
-    : computeHelperDotClass(helperStatus, helperInventoryIsOld);
-  $: helperDotPulse = !withoutInventory && (helperStatus?.running ?? false);
+    : helperRefreshing
+      ? "bg-warning"
+      : computeHelperDotClass(helperStatus, helperInventoryIsOld);
+  $: helperDotPulse = helperRefreshing;
+
+  async function triggerHelperRefresh(): Promise<void> {
+    if (!isHelperSource || helperRefreshing) return;
+    runningHelper = true;
+    try {
+      await invoke("runHelperNow");
+      helperStatus = await invoke("getHelperStatus");
+    } catch {
+      // Refresh status will settle on the next poll if IPC fails.
+    } finally {
+      runningHelper = false;
+    }
+  }
 
   let togglingOverlays = false;
   $: overlaysEnabled = $overlaySettings.overlaysEnabled !== false;
@@ -192,11 +218,11 @@
     let sourceUpdated = false;
     const unsubscribe = on("inventory-status-updated", (status) => {
       sourceUpdated = true;
-      withoutInventory = status.source === "none";
+      inventorySource = status.source;
     });
     void invoke("getInventoryStatus")
       .then((status) => {
-        if (!sourceUpdated) withoutInventory = status.source === "none";
+        if (!sourceUpdated) inventorySource = status.source;
       })
       .catch(() => {});
     const refreshHelperStatus = (): void => {
@@ -229,19 +255,53 @@
     <span class="shrink-0 font-display text-xs font-semibold tracking-wide text-text-secondary">
       {appName}
     </span>
-    <span
-      class="inline-flex min-w-0 items-center gap-1 rounded border border-border-subtle bg-surface-hover px-2 py-0.5 text-[10px] text-text-muted"
-      title={helperTooltipText}
-    >
-      <span
-        class="inline-block h-1.5 w-1.5 rounded-full {helperDotClass} {helperDotPulse
-          ? 'animate-pulse'
-          : ''}"
-      ></span>
-      <span class="overflow-hidden text-ellipsis whitespace-nowrap max-w-48"
-        >{helperStatusText}</span
+    {#if isHelperSource}
+      <button
+        type="button"
+        class="app-region-no-drag inline-flex min-w-0 cursor-pointer items-center gap-1 rounded border border-border-subtle bg-surface-hover px-2 py-0.5 text-[10px] text-text-muted transition-colors duration-150 hover:border-border hover:text-text-secondary disabled:cursor-wait disabled:opacity-80"
+        title={helperTooltipText}
+        aria-label={helperTooltipText}
+        disabled={helperRefreshing}
+        data-titlebar-helper-refresh
+        on:click={() => void triggerHelperRefresh()}
       >
-    </span>
+        <span
+          class="inline-block h-1.5 w-1.5 shrink-0 rounded-full {helperDotClass} {helperDotPulse
+            ? 'animate-pulse'
+            : ''}"
+        ></span>
+        <span class="overflow-hidden text-ellipsis whitespace-nowrap max-w-48"
+          >{helperStatusText}</span
+        >
+        <svg
+          class="h-2.5 w-2.5 shrink-0 opacity-75 {helperRefreshing ? 'animate-spin' : ''}"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.7" />
+          <path d="M13.5 2.5v3h-3" />
+        </svg>
+      </button>
+    {:else}
+      <span
+        class="inline-flex min-w-0 items-center gap-1 rounded border border-border-subtle bg-surface-hover px-2 py-0.5 text-[10px] text-text-muted"
+        title={helperTooltipText}
+      >
+        <span
+          class="inline-block h-1.5 w-1.5 rounded-full {helperDotClass} {helperDotPulse
+            ? 'animate-pulse'
+            : ''}"
+        ></span>
+        <span class="overflow-hidden text-ellipsis whitespace-nowrap max-w-48"
+          >{helperStatusText}</span
+        >
+      </span>
+    {/if}
   </div>
   <!-- ml-auto, because justify-between centres a third child. -->
   <div class="app-region-no-drag ml-auto flex items-center gap-1.5 pr-2">

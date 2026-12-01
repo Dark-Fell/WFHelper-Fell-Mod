@@ -1654,6 +1654,7 @@
   "titlebar.tooltip.accessDenied": "Warframe läuft anscheinend als Administrator, daher kann WFHelper es nicht lesen. Starte das Spiel ohne Admin-Rechte neu.",
   "titlebar.tooltip.memoryBlocked": "Linux verhindert, dass WFHelper den Speicher von Warframe liest (kernel.yama.ptrace_scope). Mit \"sudo sysctl kernel.yama.ptrace_scope=0\" erlaubst du es bis zum nächsten Neustart; wie es dauerhaft bleibt, steht im Linux-Abschnitt der README.",
   "titlebar.tooltip.active": "warframe-api-helper aktiv",
+  "titlebar.tooltip.clickToRefresh": "Klicken, um Spieldaten jetzt zu aktualisieren",
   "titlebar.tooltip.gameNotRunning": "Starte Warframe und logge dich ein. Daten werden automatisch geladen.",
   "titlebar.tooltip.helperNotFound": "warframe-api-helper nicht gefunden",
   "titlebar.tooltip.notLoggedIn": "Warframe läuft, ist aber nicht eingeloggt. Daten laden etwa eine Minute nach dem Login automatisch.",

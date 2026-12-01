@@ -1659,6 +1659,7 @@
   "titlebar.tooltip.accessDenied": "星际战甲似乎以管理员身份运行，因此 WFHelper 无法读取它。请以非管理员权限重启游戏。",
   "titlebar.tooltip.memoryBlocked": "Linux 阻止 WFHelper 读取星际战甲的内存（kernel.yama.ptrace_scope）。运行 \"sudo sysctl kernel.yama.ptrace_scope=0\" 可在下次重启前允许读取；如需永久生效，请查看 README 的 Linux 部分。",
   "titlebar.tooltip.active": "warframe-api-helper 运行中",
+  "titlebar.tooltip.clickToRefresh": "点击立即刷新游戏数据",
   "titlebar.tooltip.gameNotRunning": "启动星际战甲并登录。数据会自动获取。",
   "titlebar.tooltip.helperNotFound": "未找到 warframe-api-helper",
   "titlebar.tooltip.notLoggedIn": "星际战甲正在运行，但尚未登录。登录约一分钟后会自动加载数据。",

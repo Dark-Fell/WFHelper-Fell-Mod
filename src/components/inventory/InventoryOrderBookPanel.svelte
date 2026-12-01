@@ -12,7 +12,7 @@
   import { invoke, send } from "../../lib/ipc.js";
   import { isIpcError as isLookupError } from "../../lib/ipcGuards.js";
   import { useInterval } from "../../lib/timers.js";
-  import { orderModalState } from "../../stores/market.js";
+  import { marketSession, orderModalState } from "../../stores/market.js";
   import {
     clearOrderBookCache,
     fetchItemOrderBookBySlug,
@@ -175,6 +175,11 @@
   $: spread = bestSell != null && bestBuy != null ? bestSell - bestBuy : null;
   $: sellRows = sortEntries(filteredSellBase, "sell", sellSort).slice(0, DISPLAY_ROWS_PER_SIDE);
   $: buyRows = sortEntries(filteredBuyBase, "buy", buySort).slice(0, DISPLAY_ROWS_PER_SIDE);
+
+  $: ownUserName =
+    $marketSession.loggedIn && $marketSession.userName
+      ? $marketSession.userName.trim().toLowerCase()
+      : null;
 
   $: slug = item?.marketSlug || null;
   $: sculpture = ayatanSculptureBySlug(slug);
@@ -687,6 +692,7 @@
           hidden={hiddenSell}
           {isRankedListingItem}
           {sculpture}
+          {ownUserName}
           {copyWhisper}
           {openSellerProfile}
         />
@@ -696,6 +702,7 @@
           hidden={hiddenBuy}
           {isRankedListingItem}
           {sculpture}
+          {ownUserName}
           {copyWhisper}
           {openSellerProfile}
         />

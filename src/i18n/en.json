@@ -1674,6 +1674,7 @@
   "titlebar.tooltip.accessDenied": "Warframe appears to run as administrator, so WFHelper cannot read it. Restart the game without admin rights.",
   "titlebar.tooltip.memoryBlocked": "Linux blocks WFHelper from reading Warframe's memory (kernel.yama.ptrace_scope). Run \"sudo sysctl kernel.yama.ptrace_scope=0\" to allow it until the next reboot; the README's Linux section shows how to keep it.",
   "titlebar.tooltip.active": "warframe-api-helper active",
+  "titlebar.tooltip.clickToRefresh": "Click to refresh game data now",
   "titlebar.tooltip.gameNotRunning": "Start Warframe and log in. Data is fetched automatically.",
   "titlebar.tooltip.helperNotFound": "warframe-api-helper not found",
   "titlebar.tooltip.notLoggedIn": "Warframe is running but not logged in. Data loads automatically about a minute after login.",
