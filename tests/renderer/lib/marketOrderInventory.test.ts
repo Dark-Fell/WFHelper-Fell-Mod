@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  marketOrderRankTier,
   orderInventoryMatch,
   ownedCountForMarketOrder,
   planQuantitySync,
@@ -544,5 +545,75 @@ describe("planQuantitySync", () => {
       unbacked: 1,
       belowPerTrade: 0,
     });
+  });
+});
+
+describe("marketOrderRankTier", () => {
+  it("groups unranked orders and rank 0 orders together under rank0", () => {
+    const blueprint = order({ itemName: "Xiphos Engines Blueprint", modRank: null });
+    const rank0Mod = order({ itemName: "Velox Conclusion", modRank: 0 });
+    expect(marketOrderRankTier(blueprint, [])).toBe("rank0");
+    expect(marketOrderRankTier(rank0Mod, [])).toBe("rank0");
+  });
+
+  it("splits ranked orders above 0 into partial and maxed using catalog or item maxRank", () => {
+    const wfm: WfmItemsLookup = {
+      "shell shock": {
+        item_name: "Shell Shock",
+        url_name: "shell_shock",
+        thumb: null,
+        maxRank: 3,
+      },
+      "bladed rounds": {
+        item_name: "Bladed Rounds",
+        url_name: "bladed_rounds",
+        thumb: null,
+        maxRank: 5,
+      },
+      "archon intensify": {
+        item_name: "Archon Intensify",
+        url_name: "archon_intensify",
+        thumb: null,
+        maxRank: 10,
+      },
+    };
+
+    expect(
+      marketOrderRankTier(
+        order({ itemName: "Shell Shock", itemUrlName: "shell_shock", modRank: 3 }),
+        [],
+        wfm,
+      ),
+    ).toBe("maxed");
+    expect(
+      marketOrderRankTier(
+        order({ itemName: "Bladed Rounds", itemUrlName: "bladed_rounds", modRank: 2 }),
+        [],
+        wfm,
+      ),
+    ).toBe("partial");
+    expect(
+      marketOrderRankTier(
+        order({ itemName: "Bladed Rounds", itemUrlName: "bladed_rounds", modRank: 5 }),
+        [],
+        wfm,
+      ),
+    ).toBe("maxed");
+    expect(
+      marketOrderRankTier(
+        order({ itemName: "Archon Intensify", itemUrlName: "archon_intensify", modRank: 8 }),
+        [],
+        wfm,
+      ),
+    ).toBe("partial");
+    expect(
+      marketOrderRankTier(
+        order({ itemName: "Archon Intensify", itemUrlName: "archon_intensify", modRank: 10 }),
+        [],
+        wfm,
+      ),
+    ).toBe("maxed");
+    expect(marketOrderRankTier(arcaneOrder({ modRank: 5 }), [arcane(5, 1)])).toBe("maxed");
+    expect(marketOrderRankTier(arcaneOrder({ modRank: 3 }), [arcane(3, 1)])).toBe("partial");
   });
 });

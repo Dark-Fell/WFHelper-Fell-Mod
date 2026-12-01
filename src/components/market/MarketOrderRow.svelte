@@ -178,6 +178,29 @@
   {/if}
 {/snippet}
 
+{#snippet closeOrApplyButton()}
+  <!-- Keep the confirm button in the disabled Sold/Bought slot so inline edits never widen or wrap the card. -->
+  <span class="inline-grid shrink-0">
+    <button
+      class="btn-sm btn-secondary col-start-1 row-start-1 h-7 px-2 text-xs"
+      class:invisible={dirty}
+      title={closeOneTitle}
+      data-order-close-one={order.id}
+      disabled={busy || dirty || order.quantity < tradeSize}
+      on:click={stopAndCloseOne}>{closeOneLabel}</button
+    >
+    {#if dirty}
+      <button
+        class="btn-success btn-sm col-start-1 row-start-1 h-7 w-full px-0 text-sm font-black"
+        title={$tr("market.applyNewPriceQty")}
+        aria-label={$tr("market.applyChanges")}
+        disabled={busy}
+        on:click={stopAndApply}>&check;</button
+      >
+    {/if}
+  </span>
+{/snippet}
+
 {#if compact}
   <MarketRowBase
     compact
@@ -263,22 +286,7 @@
     </svelte:fragment>
     <svelte:fragment slot="compactActions">
       <div class="flex shrink-0 items-center gap-1.5" data-order-actions>
-        {#if dirty}
-          <button
-            class="btn-success btn-sm h-7 w-7 px-0 text-sm font-black"
-            title={$tr("market.applyNewPriceQty")}
-            aria-label={$tr("market.applyChanges")}
-            disabled={busy}
-            on:click={stopAndApply}>&check;</button
-          >
-        {/if}
-        <button
-          class="btn-sm btn-secondary h-7 px-2 text-xs"
-          title={closeOneTitle}
-          data-order-close-one={order.id}
-          disabled={busy || dirty || order.quantity < tradeSize}
-          on:click={stopAndCloseOne}>{closeOneLabel}</button
-        >
+        {@render closeOrApplyButton()}
         <button
           class="btn-sm btn-secondary h-7 px-2 text-xs"
           title={$tr("market.edit")}
@@ -378,22 +386,7 @@
             onChange={(next) => (draftPlatinum = next)}
           />
         </span>
-        {#if dirty}
-          <button
-            class="btn-success btn-sm h-7 w-7 px-0 text-sm font-black"
-            title={$tr("market.applyNewPriceQty")}
-            aria-label={$tr("market.applyChanges")}
-            disabled={busy}
-            on:click={stopAndApply}>&check;</button
-          >
-        {/if}
-        <button
-          class="btn-sm btn-secondary h-7 px-2 text-xs"
-          title={closeOneTitle}
-          data-order-close-one={order.id}
-          disabled={busy || dirty || order.quantity < tradeSize}
-          on:click={stopAndCloseOne}>{closeOneLabel}</button
-        >
+        {@render closeOrApplyButton()}
         <button
           class="btn-sm btn-secondary h-7 px-2 text-xs"
           data-order-edit={order.id}

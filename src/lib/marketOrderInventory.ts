@@ -161,6 +161,30 @@ export function ownedCountForMarketOrder(
   return ownedCountForOrder(parsedItemForOrder(order, parsedItems, wfmItems));
 }
 
+export type MarketOrderRankTier = "rank0" | "partial" | "maxed";
+
+/** Groups unranked items with rank 0; ranked items above 0 split into partial vs maxed. */
+export function marketOrderRankTier(
+  order: WfmOrder,
+  parsedItems: ParsedItem[],
+  wfmItems: WfmItemsLookup = {},
+): MarketOrderRankTier {
+  const rank =
+    typeof order.modRank === "number" && Number.isFinite(order.modRank)
+      ? Math.max(0, Math.floor(order.modRank))
+      : null;
+  if (rank == null || rank === 0) return "rank0";
+
+  const parsedItem = parsedItemForOrder(order, parsedItems, wfmItems);
+  const group = inventoryGroupForOrder(order, parsedItem);
+  const maxRank =
+    lookupMaxRank(order, wfmItems) ??
+    toFinitePositiveInt(parsedItem?.maxRank) ??
+    (group === "mods" ? 10 : group === "arcanes" ? 5 : 0);
+  if (maxRank > 0 && rank >= maxRank) return "maxed";
+  return "partial";
+}
+
 // Mirrors the two early returns in parseInventory: an item the parser never keeps
 // can never be proven owned, so resources, gems and scenes stay unflagged.
 function inventoryCouldHoldOrder(

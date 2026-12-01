@@ -78,6 +78,7 @@
   import EditLayoutBar from "../components/layout/EditLayoutBar.svelte";
   import LayoutGrid from "../components/layout/LayoutGrid.svelte";
   import SharedFilterBar from "../components/SharedFilterBar.svelte";
+  import SegmentedControl from "../components/SegmentedControl.svelte";
   import MarketBrowseView from "../components/market/MarketBrowseView.svelte";
   import MarketAlertsView from "../components/market/alerts/MarketAlertsView.svelte";
   import MarketContractRow from "../components/market/MarketContractRow.svelte";
@@ -99,10 +100,12 @@
   import { buildInventoryViewItems } from "../lib/inventoryMarket.js";
   import {
     buildMarketOrderInventoryItem,
+    marketOrderRankTier,
     orderInventoryMatch,
     ownedCountForMarketOrder,
     planQuantitySync,
     runQuantitySync,
+    type MarketOrderRankTier,
   } from "../lib/marketOrderInventory.js";
   import {
     beginContractsWrite,
@@ -944,8 +947,23 @@
         ])
       : [],
   );
+  type MarketRankFilter = "all" | MarketOrderRankTier;
+  let rankTierFilter: MarketRankFilter = "all";
+  $: rankTierFilterOptions = [
+    { value: "all" as MarketRankFilter, label: $tr("common.all") },
+    { value: "rank0" as MarketRankFilter, label: $tr("market.rankFilter.rank0") },
+    { value: "partial" as MarketRankFilter, label: $tr("market.rankFilter.partial") },
+    { value: "maxed" as MarketRankFilter, label: $tr("market.rankFilter.maxed") },
+  ];
+
+  $: rankFilteredOrders =
+    rankTierFilter === "all"
+      ? activeOrders
+      : activeOrders.filter(
+          (order) => marketOrderRankTier(order, $parsedItems, $wfmItems) === rankTierFilter,
+        );
   $: filteredOrderRows = applySharedFiltersAndSort(
-    activeOrders.map((order) => normalizeOrderForFilter(order, $parsedItems, $wfmItems)),
+    rankFilteredOrders.map((order) => normalizeOrderForFilter(order, $parsedItems, $wfmItems)),
     $marketFilters,
   );
   $: visibleOrderIds = new Set(filteredOrderRows.map((order) => order.id));
@@ -1192,14 +1210,27 @@
             </button>
           </div>
         {:else if sectionId === "market.orders" || sectionId === "market.rivens"}
-          <SharedFilterBar
-            scope="market"
-            singleLine={true}
-            showBasic={true}
-            showAdvanced={false}
-            basicVariant="quick"
-            sortOptions={isRivensTab ? rivenContractSortOptions : marketSortOptions}
-          />
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="min-w-0 flex-1">
+              <SharedFilterBar
+                scope="market"
+                singleLine={true}
+                showBasic={true}
+                showAdvanced={false}
+                basicVariant="quick"
+                sortOptions={isRivensTab ? rivenContractSortOptions : marketSortOptions}
+              />
+            </div>
+            {#if !isRivensTab}
+              <div class="shrink-0" data-market-rank-filter>
+                <SegmentedControl
+                  value={rankTierFilter}
+                  options={rankTierFilterOptions}
+                  onChange={(value) => (rankTierFilter = value)}
+                />
+              </div>
+            {/if}
+          </div>
 
           {#if !isRivensTab && (filteredOrderRows.length > 0 || $marketSelected.size > 0)}
             <!-- The inline filter bar drops its bottom margin for the flex rows the other
