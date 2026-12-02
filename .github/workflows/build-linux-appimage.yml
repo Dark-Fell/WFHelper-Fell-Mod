@@ -1,0 +1,102 @@
+name: Build Linux AppImage
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional existing release tag to build and attach (e.g. v2.1.1.10)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Wayland build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwayland-dev libwayland-bin wayland-protocols
+
+      - name: Build Linux AppImage
+        run: |
+          pnpm run verify:onnx-models
+          pnpm run build
+          node scripts/build-layer-shell.mjs --require
+          pnpm exec electron-builder --linux AppImage --publish never
+
+      - name: Prepare release assets
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          PRODUCT_NAME=$(node -p "require('./package.json').build.productName")
+          VERSION=$(node -p "require('./package.json').version")
+          RAW_APPIMAGE="release/${PRODUCT_NAME}-${VERSION}.AppImage"
+          if [ ! -f "$RAW_APPIMAGE" ]; then
+            echo "Missing built AppImage: $RAW_APPIMAGE" >&2
+            ls -la release/ || true
+            exit 1
+          fi
+
+          if [ -n "$RELEASE_TAG" ]; then
+            LABEL="${RELEASE_TAG#v}"
+          else
+            LABEL="$VERSION"
+          fi
+
+          OUT_NAME="WFHelper-Fell-Mod-${LABEL}.AppImage"
+          OUT_APPIMAGE="release/${OUT_NAME}"
+          cp -f "$RAW_APPIMAGE" "$OUT_APPIMAGE"
+          sha256sum "$OUT_APPIMAGE"
+
+          if [ -f "release/latest-linux.yml" ]; then
+            sed -i "s|${PRODUCT_NAME}-${VERSION}\.AppImage|${OUT_NAME}|g" release/latest-linux.yml
+          fi
+
+          echo "APPIMAGE_PATH=${OUT_APPIMAGE}" >> "$GITHUB_ENV"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WFHelper-Fell-Mod-linux-AppImage
+          path: |
+            ${{ env.APPIMAGE_PATH }}
+            release/latest-linux.yml
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Attach assets to GitHub release
+        if: ${{ inputs.release_tag != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          PATHS=("${APPIMAGE_PATH}")
+          if [ -f "release/latest-linux.yml" ]; then
+            PATHS+=("release/latest-linux.yml")
+          fi
+          gh release upload "$RELEASE_TAG" "${PATHS[@]}" --clobber --repo "$GITHUB_REPOSITORY"
