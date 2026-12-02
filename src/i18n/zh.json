@@ -2276,6 +2276,8 @@
   "syndicates.hint": "选择目标等级，查看还需要多少声望、现金和材料。",
   "syndicates.noData": "加载库存文件以查看你的集团等级。",
   "syndicates.clearGoals": "清除所有目标",
+  "syndicates.showNegative": "显示负面声望",
+  "syndicates.hideNegative": "隐藏负面声望",
   "syndicates.groupNormal": "结盟集团",
   "syndicates.groupOpenWorld": "开放世界",
   "syndicates.groupOther": "其他集团",

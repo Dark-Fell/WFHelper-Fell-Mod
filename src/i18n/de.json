@@ -2276,6 +2276,8 @@
   "syndicates.hint": "Wähle einen Zielrang, um zu sehen, was er noch an Ansehen, Credits und Materialien kostet.",
   "syndicates.noData": "Lade eine Inventardatei, um deine Syndikatsränge zu sehen.",
   "syndicates.clearGoals": "Alle Ziele löschen",
+  "syndicates.showNegative": "Negative anzeigen",
+  "syndicates.hideNegative": "Negative ausblenden",
   "syndicates.groupNormal": "Verbündete Syndikate",
   "syndicates.groupOpenWorld": "Offene Welten",
   "syndicates.groupOther": "Andere Syndikate",

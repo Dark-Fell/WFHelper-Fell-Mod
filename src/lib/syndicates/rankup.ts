@@ -279,6 +279,16 @@ export function aggregateNeeds(
   };
 }
 
+/** True when the player sits in negative standing or a negative rank. */
+export function isNegativeSyndicate(status: Pick<SyndicateStatus, "level" | "standing">): boolean {
+  return status.level < 0 || status.standing < 0;
+}
+
+/** True when today's daily standing pool is reported and fully spent. */
+export function isDailyStandingCapped(status: Pick<SyndicateStatus, "dailyRemaining">): boolean {
+  return status.dailyRemaining !== null && status.dailyRemaining <= 0;
+}
+
 /** Selected syndicates that lose each other standing; only the aligned six have factors. */
 export function alignmentConflicts(metas: readonly SyndicateMeta[]): AlignmentConflict[] {
   const selected = new Set(metas.map((meta) => meta.tag));

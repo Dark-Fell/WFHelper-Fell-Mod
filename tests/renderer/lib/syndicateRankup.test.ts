@@ -6,6 +6,8 @@ import {
   aggregateNeeds,
   alignmentConflicts,
   dailyStandingCap,
+  isDailyStandingCapped,
+  isNegativeSyndicate,
   planSteps,
   syndicateStatus,
   type SyndicateGoalPlan,
@@ -369,5 +371,31 @@ describe("alignmentConflicts", () => {
   it("ignores allies and syndicates that are not selected", () => {
     expect(alignmentConflicts([ARBITERS])).toEqual([]);
     expect(alignmentConflicts([ARBITERS, ENTRATI, VENTKIDS])).toEqual([]);
+  });
+});
+
+describe("isNegativeSyndicate", () => {
+  it("flags negative ranks and negative standing at rank 0", () => {
+    expect(isNegativeSyndicate(syndicateStatus(INVENTORY, RED_VEIL))).toBe(true);
+    expect(isNegativeSyndicate({ level: 0, standing: -500 })).toBe(true);
+    expect(isNegativeSyndicate({ level: -1, standing: 0 })).toBe(true);
+  });
+
+  it("keeps neutral and positive syndicates visible", () => {
+    expect(isNegativeSyndicate(syndicateStatus(INVENTORY, ARBITERS))).toBe(false);
+    expect(isNegativeSyndicate(syndicateStatus(INVENTORY, VENTKIDS))).toBe(false);
+    expect(isNegativeSyndicate({ level: 0, standing: 0 })).toBe(false);
+  });
+});
+
+describe("isDailyStandingCapped", () => {
+  it("flags reported pools at or below zero as capped", () => {
+    expect(isDailyStandingCapped({ dailyRemaining: 0 })).toBe(true);
+    expect(isDailyStandingCapped({ dailyRemaining: -100 })).toBe(true);
+  });
+
+  it("treats positive and unreported pools as not capped", () => {
+    expect(isDailyStandingCapped({ dailyRemaining: 4000 })).toBe(false);
+    expect(isDailyStandingCapped({ dailyRemaining: null })).toBe(false);
   });
 });

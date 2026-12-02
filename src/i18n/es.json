@@ -2292,6 +2292,8 @@
   "syndicates.hint": "Elige un rango objetivo para ver la reputación, los créditos y los objetos que aún cuesta.",
   "syndicates.noData": "Carga un archivo de inventario para ver tus rangos de sindicato.",
   "syndicates.clearGoals": "Borrar todos los objetivos",
+  "syndicates.showNegative": "Mostrar negativas",
+  "syndicates.hideNegative": "Ocultar negativas",
   "syndicates.groupNormal": "Sindicatos afines",
   "syndicates.groupOpenWorld": "Mundos abiertos",
   "syndicates.groupOther": "Otros sindicatos",

@@ -2296,6 +2296,8 @@
   "syndicates.hint": "Pick a target rank to see the standing, credits and items it still costs.",
   "syndicates.noData": "Load an inventory file to see your syndicate ranks.",
   "syndicates.clearGoals": "Clear all targets",
+  "syndicates.showNegative": "Show negative",
+  "syndicates.hideNegative": "Hide negative",
   "syndicates.groupNormal": "Aligned syndicates",
   "syndicates.groupOpenWorld": "Open worlds",
   "syndicates.groupOther": "Other syndicates",
