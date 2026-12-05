@@ -8,6 +8,7 @@
   import {
     aggregateNeeds,
     alignmentConflicts,
+    isCompletedSyndicate,
     isDailyStandingCapped,
     isNegativeSyndicate,
     planSteps,
@@ -77,10 +78,16 @@
   );
 
   let showNegative = $state(false);
+  let hideCompleted = $state(false);
 
   const negativeCount = $derived(cards.filter((card) => isNegativeSyndicate(card.status)).length);
+  const completedCount = $derived(cards.filter((card) => isCompletedSyndicate(card.status)).length);
   const visibleCards = $derived(
-    showNegative ? cards : cards.filter((card) => !isNegativeSyndicate(card.status)),
+    cards.filter(
+      (card) =>
+        (showNegative || !isNegativeSyndicate(card.status)) &&
+        (!hideCompleted || !isCompletedSyndicate(card.status)),
+    ),
   );
 
   const activeGroups = $derived(
@@ -257,6 +264,18 @@
     <h2>{$tr("common.syndicates")}</h2>
     <span class="text-xs text-text-muted">{$tr("syndicates.hint")}</span>
     <div class="ml-auto flex items-center gap-2">
+      <ThemedButton
+        active={hideCompleted}
+        disabled={!inv || completedCount === 0}
+        onClick={() => (hideCompleted = !hideCompleted)}
+      >
+        <span data-syndicates-toggle-completed>
+          {hideCompleted
+            ? $tr("syndicates.showCompleted")
+            : $tr("syndicates.hideCompleted")}{#if completedCount > 0}
+            &nbsp;({completedCount}){/if}
+        </span>
+      </ThemedButton>
       <ThemedButton
         active={showNegative}
         disabled={!inv || negativeCount === 0}

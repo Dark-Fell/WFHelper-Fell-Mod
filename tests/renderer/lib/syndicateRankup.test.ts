@@ -6,6 +6,7 @@ import {
   aggregateNeeds,
   alignmentConflicts,
   dailyStandingCap,
+  isCompletedSyndicate,
   isDailyStandingCapped,
   isNegativeSyndicate,
   planSteps,
@@ -397,5 +398,22 @@ describe("isDailyStandingCapped", () => {
   it("treats positive and unreported pools as not capped", () => {
     expect(isDailyStandingCapped({ dailyRemaining: 4000 })).toBe(false);
     expect(isDailyStandingCapped({ dailyRemaining: null })).toBe(false);
+  });
+});
+
+describe("isCompletedSyndicate", () => {
+  it("marks syndicates at their highest rank (nextLevel === null) as completed", () => {
+    expect(isCompletedSyndicate({ nextLevel: null })).toBe(true);
+    const maxVentkids: RawInventoryData = {
+      ...INVENTORY,
+      Affiliations: [{ Tag: VENTKIDS.tag, Title: 2, Standing: 44000 }],
+    };
+    expect(isCompletedSyndicate(syndicateStatus(maxVentkids, VENTKIDS))).toBe(true);
+  });
+
+  it("keeps syndicates with remaining ranks visible", () => {
+    expect(isCompletedSyndicate({ nextLevel: 5 })).toBe(false);
+    expect(isCompletedSyndicate(syndicateStatus(INVENTORY, ARBITERS))).toBe(false);
+    expect(isCompletedSyndicate(syndicateStatus(INVENTORY, VENTKIDS))).toBe(false);
   });
 });

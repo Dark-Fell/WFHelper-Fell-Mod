@@ -289,6 +289,11 @@ export function isDailyStandingCapped(status: Pick<SyndicateStatus, "dailyRemain
   return status.dailyRemaining !== null && status.dailyRemaining <= 0;
 }
 
+/** True when the syndicate has reached its highest rank (rank 5, or rank 3 for Necraloid). */
+export function isCompletedSyndicate(status: Pick<SyndicateStatus, "nextLevel">): boolean {
+  return status.nextLevel === null;
+}
+
 /** Selected syndicates that lose each other standing; only the aligned six have factors. */
 export function alignmentConflicts(metas: readonly SyndicateMeta[]): AlignmentConflict[] {
   const selected = new Set(metas.map((meta) => meta.tag));

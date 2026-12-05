@@ -2294,6 +2294,8 @@
   "syndicates.clearGoals": "Borrar todos los objetivos",
   "syndicates.showNegative": "Mostrar negativas",
   "syndicates.hideNegative": "Ocultar negativas",
+  "syndicates.hideCompleted": "Ocultar completos",
+  "syndicates.showCompleted": "Mostrar completos",
   "syndicates.groupNormal": "Sindicatos afines",
   "syndicates.groupOpenWorld": "Mundos abiertos",
   "syndicates.groupOther": "Otros sindicatos",

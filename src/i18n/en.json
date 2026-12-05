@@ -2298,6 +2298,8 @@
   "syndicates.clearGoals": "Clear all targets",
   "syndicates.showNegative": "Show negative",
   "syndicates.hideNegative": "Hide negative",
+  "syndicates.hideCompleted": "Hide max rank",
+  "syndicates.showCompleted": "Show max rank",
   "syndicates.groupNormal": "Aligned syndicates",
   "syndicates.groupOpenWorld": "Open worlds",
   "syndicates.groupOther": "Other syndicates",

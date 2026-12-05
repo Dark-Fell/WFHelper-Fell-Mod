@@ -2278,6 +2278,8 @@
   "syndicates.clearGoals": "清除所有目标",
   "syndicates.showNegative": "显示负面声望",
   "syndicates.hideNegative": "隐藏负面声望",
+  "syndicates.hideCompleted": "隐藏满级",
+  "syndicates.showCompleted": "显示满级",
   "syndicates.groupNormal": "结盟集团",
   "syndicates.groupOpenWorld": "开放世界",
   "syndicates.groupOther": "其他集团",

@@ -2278,6 +2278,8 @@
   "syndicates.clearGoals": "Alle Ziele löschen",
   "syndicates.showNegative": "Negative anzeigen",
   "syndicates.hideNegative": "Negative ausblenden",
+  "syndicates.hideCompleted": "Maximalrang ausblenden",
+  "syndicates.showCompleted": "Maximalrang anzeigen",
   "syndicates.groupNormal": "Verbündete Syndikate",
   "syndicates.groupOpenWorld": "Offene Welten",
   "syndicates.groupOther": "Andere Syndikate",
