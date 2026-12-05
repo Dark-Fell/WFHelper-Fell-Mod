@@ -1,4 +1,5 @@
 import { levenshteinDistance } from "../../services/rewardScannerUtils";
+import { isSpanishQualifierLine, translateSpanishRivenText } from "./rivenScanTextEs";
 
 const RIVEN_STAT_ALIAS_REPLACEMENTS: ReadonlyArray<[RegExp, string]> = Object.freeze([
   [/Dannage/gi, "Damage"],
@@ -128,7 +129,7 @@ const X_VALUE = new RegExp(String.raw`x\s*(\d+\.?\d*)` + NUMBER_END, "gi");
 const SIGNED_VALUE = new RegExp(String.raw`[+\-\u2013]\s*(\d+\.?\d*)` + NUMBER_END, "g");
 
 function preprocessOcrText(raw: string): string {
-  let text = raw.replace(TRAIT_LOCK_TAIL, "$1");
+  let text = translateSpanishRivenText(raw).replace(TRAIT_LOCK_TAIL, "$1");
   // The padlock leading a locked stat can read as a digit ("8 +99,5%"); glued to a
   // multiplier, "8x1,51" collapsed to "81.51" and the stat lost its value.
   text = text.replace(/^\d(?=x\s*\d)/gim, "");
@@ -313,6 +314,9 @@ const STAT_NAME_WORDS: ReadonlySet<string> = new Set([
   ...KNOWN_RIVEN_STATS.flatMap((stat) => stat.toLowerCase().split(" ")),
   "bows",
   "attacks",
+  "arcos",
+  "ataques",
+  "pesados",
 ]);
 
 function hasTitleAboveStats(cleaned: string): boolean {
@@ -521,8 +525,10 @@ const MIN_DROPPED_STAT_NAME_CHARS = 3;
 
 export function looksLikeWholeStatLine(line: string): boolean {
   if (!looksStatLike(line)) return false;
-  // "x2 for Hea Attacks" is a wrapped qualifier, not a stat of its own.
-  if (/\bx\d+\s*fo/i.test(line) && !/[+\-–]\s*\d/.test(line)) return false;
+  // "x2 for Hea Attacks" / "x2 para arcos" are wrapped qualifiers, not stats.
+  if ((/\bx\d+\s*fo/i.test(line) && !/[+\-–]\s*\d/.test(line)) || isSpanishQualifierLine(line)) {
+    return false;
+  }
   return (line.match(/[A-Za-z]/g)?.length ?? 0) >= MIN_DROPPED_STAT_NAME_CHARS;
 }
 
