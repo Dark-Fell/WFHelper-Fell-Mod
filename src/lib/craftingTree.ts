@@ -124,11 +124,14 @@ function walkMaterialNames(
 ): void {
   if (depth > 4 || visited.has(uniqueName)) return;
   visited.add(uniqueName);
-  const recipe = itemDb[uniqueName]?.recipe;
+  const direct = itemDb[uniqueName];
+  const recipe =
+    direct?.recipe ?? (direct?.buildsProduct ? itemDb[direct.buildsProduct]?.recipe : undefined);
   if (!recipe) return;
   for (const ing of recipe.ingredients) {
-    const name = itemDb[ing.uniqueName]?.name;
-    if (name) out.add(name);
+    const entry = itemDb[ing.uniqueName];
+    if (entry?.name) out.add(entry.name);
+    if (entry?.displayName && entry.displayName !== entry.name) out.add(entry.displayName);
     if (!isLeafResource(ing.uniqueName)) {
       walkMaterialNames(ing.uniqueName, itemDb, depth + 1, visited, out);
     }

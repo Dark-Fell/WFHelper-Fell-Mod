@@ -72,6 +72,19 @@ describe("matchesSearch", () => {
     expect(matchesSearch(item, "soma")).toBe(false);
   });
 
+  it("matches accented material keywords regardless of query accents", () => {
+    const item = {
+      name: "Khora",
+      category: "Warframes",
+      keywords: ["Argon Crystal", "Cristal de argón", "Célula Orokin"],
+    };
+
+    expect(matchesSearch(item, "argon")).toBe(true);
+    expect(matchesSearch(item, "argón")).toBe(true);
+    expect(matchesSearch(item, "celula")).toBe(true);
+    expect(matchesSearch(item, "tellurium")).toBe(false);
+  });
+
   it("stays consistent with the shared filter entry point", () => {
     for (const query of ["orokin", "orokinzelle", "MiscItems", "argon"]) {
       expect(matchesSharedFilters(resource, { ...defaultFilters(), search: query })).toBe(

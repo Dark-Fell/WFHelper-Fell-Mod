@@ -39,7 +39,11 @@
   } from "../stores/data.js";
   import { buildSubsumedFamilySet, isFrameSubsumed, isSubsumableFrame } from "../lib/helminth.js";
   import { componentUniqueNameAliases } from "../../config/shared/componentNames.js";
-  import { buildPartState, type PartState } from "../lib/craftingTree.js";
+  import {
+    buildPartState,
+    collectRecipeMaterialNames,
+    type PartState,
+  } from "../lib/craftingTree.js";
   import { buildMasteryLookup, normalizeLookupKey } from "../lib/masteryLookup.js";
   import { masteryProjectionSubtext } from "../lib/masteryProjection.js";
   import {
@@ -450,8 +454,16 @@
         const slug = componentMarketSlug(item.name, component, wfmLookup);
         return slug ? (getCachedPriceState(slug)?.median ?? null) : null;
       });
+      const materialNames = item.uniqueName ? collectRecipeMaterialNames(item.uniqueName, db) : [];
+      const keywords =
+        materialNames.length > 0
+          ? item.keywords?.length
+            ? [...new Set([...item.keywords, ...materialNames])]
+            : materialNames
+          : (item.keywords ?? []);
       return {
         ...item,
+        keywords,
         masteryXpRemaining: item.masteryXpRemaining ?? 0,
         components,
         mastered,

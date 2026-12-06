@@ -7,6 +7,7 @@ import {
   buildPartState,
   builtPartCount,
   canExpandCraftingNode,
+  collectRecipeMaterialNames,
   computeCraftingSummary,
   expandCraftingNode,
   expandedChildAncestors,
@@ -908,5 +909,45 @@ describe("part state", () => {
     expect(buildPartState(part(WEAPON_BP), held, db)).toBe("blueprint");
     // A real part's blueprint is still something to go and craft.
     expect(buildPartState(part(CHASSIS), new Map([[CHASSIS_BP, 1]]), db, FRAME)).toBe("blueprint");
+  });
+});
+
+describe("collectRecipeMaterialNames", () => {
+  it("collects direct and nested ingredients including localized displayName", () => {
+    const ROOT_FRAME = "/Lotus/Powersuits/Khora/Khora";
+    const ROOT_CHASSIS = "/Lotus/Types/Recipes/WarframeRecipes/KhoraChassisComponent";
+    const ARGON = "/Lotus/Types/Items/MiscItems/ArgonCrystal";
+    const db: Record<string, ItemDbEntry> = {
+      [ROOT_FRAME]: {
+        ...item("Khora", {
+          blueprintUniqueName: "/Lotus/Types/Recipes/WarframeRecipes/KhoraBlueprint",
+          buildPrice: 25000,
+          buildTime: 259200,
+          num: 1,
+          ingredients: [{ uniqueName: ROOT_CHASSIS, count: 1 }],
+        }),
+        uniqueName: ROOT_FRAME,
+      },
+      [ROOT_CHASSIS]: {
+        ...item("Khora Chassis", {
+          blueprintUniqueName: "/Lotus/Types/Recipes/WarframeRecipes/KhoraChassisBlueprint",
+          buildPrice: 15000,
+          buildTime: 43200,
+          num: 1,
+          ingredients: [{ uniqueName: ARGON, count: 2 }],
+        }),
+        uniqueName: ROOT_CHASSIS,
+      },
+      [ARGON]: {
+        ...item("Argon Crystal"),
+        uniqueName: ARGON,
+        displayName: "Cristal de argón",
+      },
+    };
+
+    const materials = collectRecipeMaterialNames(ROOT_FRAME, db);
+    expect(materials).toContain("Khora Chassis");
+    expect(materials).toContain("Argon Crystal");
+    expect(materials).toContain("Cristal de argón");
   });
 });
