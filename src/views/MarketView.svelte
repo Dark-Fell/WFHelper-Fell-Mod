@@ -869,7 +869,7 @@
   /** Patch in place - a refetch would resort the list mid-edit. */
   async function inlineUpdateOrder(
     order: WfmOrder,
-    updates: { platinum?: number; quantity?: number },
+    updates: { platinum?: number; quantity?: number; visible?: boolean },
   ): Promise<boolean> {
     if (!tryLockOrders([order.id])) return false;
     try {
