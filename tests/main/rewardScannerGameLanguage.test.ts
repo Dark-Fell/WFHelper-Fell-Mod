@@ -47,4 +47,35 @@ describe("reward scan in a non-English game", () => {
     expect(result?.items[0]).toMatchObject({ name: "Volt Prime Chassis Blueprint" });
     expect(result?.items[0]).not.toHaveProperty("englishName");
   });
+
+  it("matches both English and Spanish reward text via ocrAliases even without displayName", async () => {
+    const rewardScanner = await import("../../services/rewardScanner");
+    rewardScanner.setRelicItems([
+      { name: "Lex Prime Blueprint", ocrAliases: ["Plano de Lex Prime"] },
+      { name: "Lex Prime Barrel", ocrAliases: ["Cañón de Lex Prime"] },
+      { name: "Forma Blueprint", ocrAliases: ["Plano de Forma"] },
+      { name: "2X Forma Blueprint", ocrAliases: ["Plano de Forma"] },
+    ]);
+    let pool: SortedItem[] = [];
+    pipeline.run.mockImplementationOnce(async ({ sortedItems }) => {
+      pool = sortedItems;
+      return null;
+    });
+    await rewardScanner.scanRewardsDetailed();
+
+    const spanishBp = rankRewardCandidatesDetailed("Plano De Lex Prime", pool, 1)[0];
+    expect(spanishBp.mode).toBe("exact");
+    expect(spanishBp.item?.englishName).toBe("Lex Prime Blueprint");
+
+    const spanishBarrel = rankRewardCandidatesDetailed("Canon De Lex Prime", pool, 1)[0];
+    expect(spanishBarrel.mode).toBe("exact");
+    expect(spanishBarrel.item?.englishName).toBe("Lex Prime Barrel");
+
+    const spanishDoubleForma = rankRewardCandidatesDetailed("2 X Plano De Forma", pool, 1)[0];
+    expect(spanishDoubleForma.item?.englishName).toBe("2X Forma Blueprint");
+
+    const englishBarrel = rankRewardCandidatesDetailed("Lex Prime Barrel", pool, 1)[0];
+    expect(englishBarrel.mode).toBe("exact");
+    expect(englishBarrel.item?.name).toBe("Lex Prime Barrel");
+  });
 });

@@ -38,14 +38,26 @@ let relicItems: SortedItem[] = [];
 let sortedItems: SortedItem[] = [];
 
 // The card prints the game-language name, so each localized reward also enters the
-// pool under it; scan results are handed back under the English join key.
-function gameLanguageAlias(item: SortedItem): SortedItem | null {
-  const localized = item.displayName;
-  if (typeof localized !== "string" || !localized || localized === item.name) return null;
-  // DE drops the "2X" from "2X Forma Blueprint", which would collide with plain Forma.
+// pool under it (plus always-on Spanish aliases); results return the English join key.
+function gameLanguageAliases(item: SortedItem): SortedItem[] {
+  const candidates = new Set<string>();
+  if (typeof item.displayName === "string" && item.displayName) {
+    candidates.add(item.displayName);
+  }
+  if (Array.isArray(item.ocrAliases)) {
+    for (const alias of item.ocrAliases) {
+      if (typeof alias === "string" && alias) candidates.add(alias);
+    }
+  }
   const count = item.name.slice(0, item.name.length - stripQuantityPrefix(item.name).length);
-  const name = count && !hasQuantityPrefix(localized) ? `${count}${localized}` : localized;
-  return { ...item, name, englishName: item.name };
+  const aliases: SortedItem[] = [];
+  for (const localized of candidates) {
+    if (localized === item.name) continue;
+    // DE drops the "2X" from "2X Forma Blueprint", which would collide with plain Forma.
+    const name = count && !hasQuantityPrefix(localized) ? `${count}${localized}` : localized;
+    aliases.push({ ...item, name, englishName: item.name });
+  }
+  return aliases;
 }
 
 function toEnglishName(item: SortedItem): SortedItem {
@@ -56,7 +68,7 @@ function toEnglishName(item: SortedItem): SortedItem {
 
 export function setRelicItems(items: SortedItem[]): void {
   relicItems = Array.isArray(items) ? items : [];
-  const aliases = relicItems.map(gameLanguageAlias).filter((item) => item !== null);
+  const aliases = relicItems.flatMap(gameLanguageAliases);
   sortedItems = [...relicItems, ...aliases].sort((a, b) => b.name.length - a.name.length);
   log.info(
     `[RewardScanner] Item list updated: ${relicItems.length} items, ${aliases.length} localized`,

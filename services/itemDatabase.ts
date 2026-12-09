@@ -13,7 +13,13 @@ import type { MarketAcquisition } from "../config/shared/marketAcquisition";
 import { WIKI_ITEM_ART } from "../config/shared/wikiItemArt";
 import { WIKI_MOD_ART, WIKI_MOD_ART_BY_NAME } from "../config/shared/wikiModArt";
 import { readPepDict, readPepExport, readWfcdItems, type WfcdItem } from "./bundledGameData";
-import { getGameLocale, isLocalizingNames, localizeName } from "./gameLocale";
+import {
+  getGameLocale,
+  isLocalizingNames,
+  localizeName,
+  localizeNameForLocale,
+  type GameLocale,
+} from "./gameLocale";
 import * as publicExportSource from "./publicExportSource";
 import { correctedDropRarity } from "./relicRarity";
 import { withScope } from "./logger";
@@ -1052,18 +1058,43 @@ const BLUEPRINT_PATTERN_EN = "|ITEM| Blueprint";
 
 // Recipes carry no name of their own; theirs is composed from the item they build,
 // using DE's word-order pattern (Spanish/Russian lead with it, Japanese does not).
+function localizeItemNameWith(
+  uniqueName: string,
+  nameKey: string | null | undefined,
+  english: string,
+  resolve: (key: string | null | undefined, fallback: string) => string,
+): string {
+  if (nameKey) return resolve(nameKey, english);
+  const result = itemsByUniqueName[resultTypeByBlueprint[uniqueName]];
+  if (!result) return english;
+  return resolve(BLUEPRINT_PATTERN_KEY, BLUEPRINT_PATTERN_EN).replace(
+    "|ITEM|",
+    resolve(result.nameKey, result.name),
+  );
+}
+
 function localizeItemName(
   uniqueName: string,
   nameKey: string | null | undefined,
   english: string,
 ): string {
-  if (nameKey) return localizeName(nameKey, english);
-  const result = itemsByUniqueName[resultTypeByBlueprint[uniqueName]];
-  if (!result) return english;
-  return localizeName(BLUEPRINT_PATTERN_KEY, BLUEPRINT_PATTERN_EN).replace(
-    "|ITEM|",
-    localizeName(result.nameKey, result.name),
+  return localizeItemNameWith(uniqueName, nameKey, english, localizeName);
+}
+
+/** Localized name in a specific locale regardless of active UI gameLocale; null when unchanged. */
+export function localizeItemNameForLocale(
+  locale: GameLocale,
+  uniqueName: string | null | undefined,
+  english: string,
+): string | null {
+  if (!uniqueName) return null;
+  const localized = localizeItemNameWith(
+    uniqueName,
+    itemsByUniqueName[uniqueName]?.nameKey,
+    english,
+    (key, fallback) => localizeNameForLocale(locale, key, fallback),
   );
+  return localized === english ? null : localized;
 }
 
 // `name` stays English because the renderer joins on it; `displayName` appears

@@ -28,7 +28,7 @@ export const GAME_LOCALES = [
   "zh",
 ] as const;
 
-type GameLocale = (typeof GAME_LOCALES)[number];
+export type GameLocale = (typeof GAME_LOCALES)[number];
 
 export const DEFAULT_GAME_LOCALE: GameLocale = "en";
 
@@ -94,6 +94,16 @@ export function setGameLocale(code: unknown): GameLocale | null {
 export function localizeName(nameKey: string | null | undefined, fallback: string): string {
   if (!nameKey) return fallback;
   return activeNames[nameKey] || fallback;
+}
+
+/** Localized name for a specific locale, independent of the active UI game locale. */
+export function localizeNameForLocale(
+  code: GameLocale,
+  nameKey: string | null | undefined,
+  fallback: string,
+): string {
+  if (!nameKey) return fallback;
+  return loadNames(code)[nameKey] || fallback;
 }
 
 /** Active game language code, for callers that pick a whole DE dictionary. */

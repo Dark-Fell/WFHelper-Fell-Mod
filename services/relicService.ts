@@ -7,6 +7,7 @@ import type { RelicDataInfo } from "../config/shared/relicDataInfo";
 import { relicRewardRarity } from "./relicRarity";
 import {
   localizedNameFields,
+  localizeItemNameForLocale,
   lookupItem,
   lookupItemByNameOrSlug,
   toIconMirrorUrl,
@@ -109,9 +110,15 @@ export function getRelicRewardItems(): RelicRewardItem[] {
         const dbEntry =
           resolved?.item || (reward.uniqueName ? lookupItem(reward.uniqueName) : null);
         const uniqueName = resolved?.uniqueName || reward.uniqueName || null;
+        const localized = localizedNameFields(uniqueName, reward.name);
+        // Always carry Spanish OCR aliases so relic scanning works in both EN and ES.
+        const spanishName = localizeItemNameForLocale("es", uniqueName, reward.name);
+        const ocrAliases =
+          spanishName && spanishName !== localized.displayName ? [spanishName] : undefined;
         seen.set(reward.name, {
           name: reward.name,
-          ...localizedNameFields(uniqueName, reward.name),
+          ...localized,
+          ...(ocrAliases ? { ocrAliases } : {}),
           uniqueName,
           urlName: reward.urlName || null,
           rarity: reward.rarity || "Common",
