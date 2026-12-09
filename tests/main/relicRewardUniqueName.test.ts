@@ -7,6 +7,7 @@ const FIXTURE_PREFIX = "/Fixture/";
 // never asked the item database for it.
 vi.mock("../../services/itemDatabase", () => ({
   localizedNameFields: () => ({}),
+  localizeItemNameForLocale: () => null,
   lookupItem: () => null,
   lookupItemByNameOrSlug: (name: string | null, slug: string | null) => {
     if (name === "Scindo Prime Blade") return { uniqueName: SCINDO_BLADE, item: {} };

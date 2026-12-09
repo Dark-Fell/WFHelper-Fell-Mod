@@ -28,6 +28,7 @@ vi.mock("../../services/bundledGameData", () => ({ readWfcdItems: () => relics }
 
 vi.mock("../../services/itemDatabase", () => ({
   localizedNameFields: () => ({}),
+  localizeItemNameForLocale: () => null,
   lookupItem: () => null,
   lookupItemByNameOrSlug: () => null,
   toIconMirrorUrl: (url: string) => url,

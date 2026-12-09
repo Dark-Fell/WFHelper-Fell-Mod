@@ -19,6 +19,7 @@ vi.mock("../../services/bundledGameData", async (importOriginal) => {
 
 vi.mock("../../services/itemDatabase", () => ({
   localizedNameFields: () => ({}),
+  localizeItemNameForLocale: () => null,
   lookupItem: () => null,
   lookupItemByNameOrSlug: () => null,
   toIconMirrorUrl: (url: string) => url,
