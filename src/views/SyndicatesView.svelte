@@ -417,12 +417,12 @@
     background: color-mix(in srgb, var(--text-muted) 25%, transparent);
   }
   .standing-fill {
-    background: var(--accent);
+    background: var(--view-accent, var(--accent));
   }
   .daily-badge {
     display: inline-flex;
     align-items: center;
-    border-radius: 0.375rem;
+    border-radius: var(--radius-md);
     border: 1px solid transparent;
     padding: 0.125rem 0.5rem;
     font-size: 0.8125rem;
@@ -431,9 +431,9 @@
     white-space: nowrap;
   }
   .daily-badge-available {
-    border-color: var(--info-dim);
-    background: var(--info-bg);
-    color: var(--info);
+    border-color: var(--view-accent-dim, var(--accent-dim));
+    background: var(--view-accent-glow, var(--accent-glow));
+    color: var(--view-accent-bright, var(--accent-bright));
   }
   .daily-badge-capped {
     border-color: var(--danger-dim);
