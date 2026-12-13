@@ -135,6 +135,10 @@ const DICTIONARIES: Record<string, Dictionary> = { en, de, es, zh, ko };
 const DEFAULT_LOCALE = "en";
 let activeLocale = DEFAULT_LOCALE;
 
+export function getOverlayLocale(): string {
+  return activeLocale;
+}
+
 /** Returns the newly active locale, or null when nothing changed. */
 export function setOverlayLocale(code: unknown): string | null {
   const next = typeof code === "string" && DICTIONARIES[code] ? code : DEFAULT_LOCALE;
