@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   clampSellOrderQuantity,
+  filterOrderBookByStatus,
   lowestIngameSellPrice,
   resolveOrderBookMaxRank,
   resolveOrderBookRequestRank,
@@ -26,6 +27,27 @@ describe("orderBookHelpers (#11, #12, #13)", () => {
       ]),
     ).toBeNull();
     expect(lowestIngameSellPrice([])).toBeNull();
+  });
+
+  it("keeps only ingame listings when inGameOnly is active, hiding online and offline entries", () => {
+    const entries = [
+      { id: "a", status: "ingame" },
+      { id: "b", status: "online" },
+      { id: "c", status: "offline" },
+      { id: "d", status: "invisible" },
+      { id: "e", status: null },
+      { id: "f", status: "ingame" },
+    ];
+
+    expect(filterOrderBookByStatus(entries, true).map((e) => e.id)).toEqual(["a", "f"]);
+    expect(filterOrderBookByStatus(entries, false).map((e) => e.id)).toEqual([
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+    ]);
   });
 
   it("clamps sell order quantity to [1, 999] and rejects invalid amounts", () => {

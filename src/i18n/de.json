@@ -1447,7 +1447,7 @@
   "orderbook.noActiveListings": "Keine aktiven Angebote gefunden.",
   "orderbook.noBuyOrders": "Keine Kauf-Orders",
   "orderbook.noSellOrders": "Keine Verkaufs-Orders",
-  "orderbook.offlineHidden": "{count} offline, vom Filter ausgeblendet",
+  "orderbook.offlineHidden": "{count} nicht im Spiel, vom Filter ausgeblendet",
   "orderbook.noSlug": "Kein Markt-Slug für dieses Item verfügbar.",
   "orderbook.openWfm": "WFM öffnen",
   "orderbook.perTrade": "{platinum}p für {count}",
@@ -2834,5 +2834,6 @@
   "titlebar.tooltip.overlayOffNoHotkey": "Overlays deaktiviert (klicken zum Einschalten)",
   "syndicates.showNegative": "Negative anzeigen",
   "syndicates.hideNegative": "Negative ausblenden",
-  "inventory.hideHighRankMods": "Mods ab Rang 3 oder höher ausblenden"
+  "inventory.hideHighRankMods": "Mods ab Rang 3 oder höher ausblenden",
+  "orderbook.inGameOnly": "Nur Im Spiel"
 }

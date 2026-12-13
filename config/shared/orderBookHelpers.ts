@@ -44,6 +44,15 @@ export function resolveOrderBookMaxRank(
   return resolveRankedMaxRank(inventoryGroup);
 }
 
+/** Filters orderbook entries to in-game sellers/buyers when enabled, hiding online and offline rows. */
+export function filterOrderBookByStatus<T extends { status: string | null }>(
+  entries: readonly T[],
+  inGameOnly: boolean,
+): T[] {
+  if (!inGameOnly) return [...entries];
+  return entries.filter((entry) => entry.status === "ingame");
+}
+
 /** Resolves the active orderbook rank filter: null means all ranks ordered by price. */
 export function resolveOrderBookRequestRank(options: {
   isRanked: boolean;

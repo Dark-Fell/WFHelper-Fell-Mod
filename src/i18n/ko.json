@@ -1124,7 +1124,7 @@
   "orderbook.noActiveListings": "활성 등록 주문이 없습니다.",
   "orderbook.noBuyOrders": "구매 주문 없음",
   "orderbook.noSellOrders": "판매 주문 없음",
-  "orderbook.offlineHidden": "오프라인 {count}명은 필터로 숨김",
+  "orderbook.offlineHidden": "게임 중이 아닌 {count}명은 필터로 숨김",
   "orderbook.noSlug": "이 아이템의 마켓 식별자가 없습니다.",
   "orderbook.openWfm": "WFM 열기",
   "orderbook.perTrade": "{count}개에 {platinum}플",
@@ -2772,5 +2772,6 @@
   "titlebar.tooltip.overlayOffNoHotkey": "오버레이 꺼짐 (클릭하여 켜기)",
   "syndicates.showNegative": "음수 평판 표시",
   "syndicates.hideNegative": "음수 평판 숨기기",
-  "inventory.hideHighRankMods": "3랭크 이상 모드 숨기기"
+  "inventory.hideHighRankMods": "3랭크 이상 모드 숨기기",
+  "orderbook.inGameOnly": "게임 중만"
 }

@@ -23,9 +23,10 @@
   import type { WfmLookupItem, OrderType } from "../../types/market.js";
   import { normalizeRankFilter } from "../../../config/shared/numeric.js";
   import { isRankedMarketItem } from "../../../config/shared/wfmExclusions.js";
-  import { formatUnitPlatinum, isActiveOrderStatus } from "../../../config/shared/wfmOrders.js";
+  import { formatUnitPlatinum } from "../../../config/shared/wfmOrders.js";
   import {
     clampSellOrderQuantity,
+    filterOrderBookByStatus,
     lowestIngameSellPrice,
     resolveOrderBookMaxRank,
     resolveOrderBookRequestRank,
@@ -73,7 +74,7 @@
   let feedbackTimer: ReturnType<typeof setTimeout> | null = null;
   let stopAgeTick: (() => void) | null = null;
   let nowTimestamp = Date.now();
-  let onlineIngameOnly = true;
+  let inGameOnly = true;
   let sellSort: SideSort = "best";
   let buySort: SideSort = "best";
   let selectedRank = "";
@@ -160,8 +161,8 @@
     selectedRank = "";
   }
 
-  $: filteredSellBase = filterStatus(orderBook?.sell ?? [], onlineIngameOnly);
-  $: filteredBuyBase = filterStatus(orderBook?.buy ?? [], onlineIngameOnly);
+  $: filteredSellBase = filterOrderBookByStatus(orderBook?.sell ?? [], inGameOnly);
+  $: filteredBuyBase = filterOrderBookByStatus(orderBook?.buy ?? [], inGameOnly);
   $: hiddenSell = (orderBook?.sell.length ?? 0) - filteredSellBase.length;
   $: hiddenBuy = (orderBook?.buy.length ?? 0) - filteredBuyBase.length;
   $: bestSell =
@@ -307,11 +308,6 @@
 
   function closeStats(): void {
     statsSlug = null;
-  }
-
-  function filterStatus(entries: OrderBookEntry[], activeOnly: boolean): OrderBookEntry[] {
-    if (!activeOnly) return [...entries];
-    return entries.filter((entry) => isActiveOrderStatus(entry.status));
   }
 
   function compareBestSide(a: OrderBookEntry, b: OrderBookEntry, side: OrderSide): number {
@@ -607,8 +603,8 @@
         class="grid gap-1.5 rounded-lg border border-border bg-[color-mix(in_oklab,var(--bg-surface)_84%,var(--bg-raised))] p-2"
       >
         <label class="inline-flex items-center gap-1.5 text-xs text-text-secondary select-none">
-          <input type="checkbox" bind:checked={onlineIngameOnly} />
-          <span>{$tr("common.onlineInGameOnly")}</span>
+          <input type="checkbox" bind:checked={inGameOnly} />
+          <span>{$tr("orderbook.inGameOnly")}</span>
         </label>
         <div class="grid gap-1.5">
           {#if isRankedListingItem}
