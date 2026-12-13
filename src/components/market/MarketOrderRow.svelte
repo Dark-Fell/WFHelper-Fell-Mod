@@ -31,7 +31,7 @@
   export let busy = false;
   export let onInlineSave: (
     order: WfmOrder,
-    updates: { platinum: number; quantity: number },
+    updates: { platinum?: number; quantity?: number; visible?: boolean },
   ) => Promise<boolean>;
   export let inventoryMatch: ListingInventoryMatch | null = null;
 
@@ -104,10 +104,19 @@
     applyInline();
   }
 
+  function stopAndToggleVisible(event: MouseEvent): void {
+    event.stopPropagation();
+    if (busy) return;
+    void onInlineSave(order, { visible: !order.visible });
+  }
+
   $: orderKind = order.orderType === "buy" ? "WTB" : "WTS";
   $: orderKindClass =
     order.orderType === "buy" ? "bg-info-bg text-info" : "bg-warning-bg text-warning";
-  $: liveLabel = order.visible ? $tr("market.liveLower") : $tr("market.hiddenLower");
+  $: visibilityLabel = order.visible ? $tr("market.visible") : $tr("common.hidden");
+  $: visibilityTitle = order.visible
+    ? `${$tr("market.visibleOnWfm")} · ${$tr("market.setHidden")}`
+    : `${$tr("market.hiddenOnWfm")} · ${$tr("market.setVisible")}`;
   $: closeOneLabel =
     order.orderType === "buy" ? $tr("market.orderBought") : $tr("market.orderSold");
   $: tradeSize = normalizePerTrade(order.perTrade);
@@ -185,6 +194,47 @@
   {/if}
 {/snippet}
 
+{#snippet visibilityToggle()}
+  <button
+    type="button"
+    class="order-vis shrink-0 cursor-pointer transition-colors disabled:cursor-wait disabled:opacity-60 {order.visible
+      ? 'border-success/35 bg-success/15 text-success hover:bg-success/25'
+      : 'border-warning/35 bg-warning/15 text-warning hover:bg-warning/25'}"
+    title={visibilityTitle}
+    aria-label={order.visible ? $tr("market.setHidden") : $tr("market.setVisible")}
+    aria-pressed={order.visible}
+    data-order-toggle-visible={order.id}
+    disabled={busy}
+    on:click={stopAndToggleVisible}
+    on:keydown|stopPropagation
+  >
+    {visibilityLabel}
+  </button>
+{/snippet}
+
+{#snippet closeOrApplyButton()}
+  <!-- Keep the confirm button in the disabled Sold/Bought slot so inline edits never widen or wrap the card. -->
+  <span class="inline-grid shrink-0">
+    <button
+      class="btn-sm btn-secondary col-start-1 row-start-1 h-7 px-2 text-xs"
+      class:invisible={dirty}
+      title={closeOneTitle}
+      data-order-close-one={order.id}
+      disabled={busy || dirty || order.quantity < tradeSize}
+      on:click={stopAndCloseOne}>{closeOneLabel}</button
+    >
+    {#if dirty}
+      <button
+        class="btn-success btn-sm col-start-1 row-start-1 h-7 w-full px-0 text-sm font-black"
+        title={$tr("market.applyNewPriceQty")}
+        aria-label={$tr("market.applyChanges")}
+        disabled={busy}
+        on:click={stopAndApply}>&check;</button
+      >
+    {/if}
+  </span>
+{/snippet}
+
 {#if compact}
   <MarketRowBase
     compact
@@ -216,12 +266,7 @@
           R{order.modRank}
         </span>
       {/if}
-      <span
-        class="shrink-0 text-xs font-semibold {order.visible ? 'text-success' : 'text-warning'}"
-        title={order.visible ? $tr("market.visibleOnWfm") : $tr("market.hiddenOnWfm")}
-      >
-        {liveLabel}
-      </span>
+      {@render visibilityToggle()}
     </svelte:fragment>
     <svelte:fragment slot="compactBody">
       <div class="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -271,22 +316,7 @@
     </svelte:fragment>
     <svelte:fragment slot="compactActions">
       <div class="flex shrink-0 items-center gap-1.5" data-order-actions>
-        {#if dirty}
-          <button
-            class="btn-success btn-sm h-7 w-7 px-0 text-sm font-black"
-            title={$tr("market.applyNewPriceQty")}
-            aria-label={$tr("market.applyChanges")}
-            disabled={busy}
-            on:click={stopAndApply}>&check;</button
-          >
-        {/if}
-        <button
-          class="btn-sm btn-secondary h-7 px-2 text-xs"
-          title={closeOneTitle}
-          data-order-close-one={order.id}
-          disabled={busy || dirty || order.quantity < tradeSize}
-          on:click={stopAndCloseOne}>{closeOneLabel}</button
-        >
+        {@render closeOrApplyButton()}
         <button
           class="btn-sm btn-secondary h-7 px-2 text-xs"
           title={$tr("market.edit")}
@@ -355,15 +385,7 @@
             R{order.modRank}
           </span>
         {/if}
-        {#if order.visible}
-          <span class="order-vis border-success/35 bg-success/15 text-success"
-            >{$tr("market.visible")}</span
-          >
-        {:else}
-          <span class="order-vis border-warning/35 bg-warning/15 text-warning"
-            >{$tr("common.hidden")}</span
-          >
-        {/if}
+        {@render visibilityToggle()}
         <span class="flex items-center gap-0.5" title={$tr("common.listedQuantity")}>
           <span class="text-xs font-semibold uppercase tracking-[0.04em] text-text-muted"
             >{$tr("market.qtyAbbrev")}</span
@@ -387,22 +409,7 @@
             onChange={(next) => (draftPlatinum = next)}
           />
         </span>
-        {#if dirty}
-          <button
-            class="btn-success btn-sm h-7 w-7 px-0 text-sm font-black"
-            title={$tr("market.applyNewPriceQty")}
-            aria-label={$tr("market.applyChanges")}
-            disabled={busy}
-            on:click={stopAndApply}>&check;</button
-          >
-        {/if}
-        <button
-          class="btn-sm btn-secondary h-7 px-2 text-xs"
-          title={closeOneTitle}
-          data-order-close-one={order.id}
-          disabled={busy || dirty || order.quantity < tradeSize}
-          on:click={stopAndCloseOne}>{closeOneLabel}</button
-        >
+        {@render closeOrApplyButton()}
         <button
           class="btn-sm btn-secondary h-7 px-2 text-xs"
           data-order-edit={order.id}
