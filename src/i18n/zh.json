@@ -2833,5 +2833,7 @@
   "titlebar.tooltip.overlayOn": "浮窗已开启（按 {hotkey} 或点击关闭）",
   "titlebar.tooltip.overlayOff": "浮窗已关闭（按 {hotkey} 或点击开启）",
   "titlebar.tooltip.overlayOnNoHotkey": "浮窗已开启（点击关闭）",
-  "titlebar.tooltip.overlayOffNoHotkey": "浮窗已关闭（点击开启）"
+  "titlebar.tooltip.overlayOffNoHotkey": "浮窗已关闭（点击开启）",
+  "syndicates.showNegative": "显示负面声望",
+  "syndicates.hideNegative": "隐藏负面声望"
 }

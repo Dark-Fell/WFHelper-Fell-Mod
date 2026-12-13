@@ -2771,5 +2771,7 @@
   "titlebar.tooltip.overlayOn": "오버레이 켜짐 ({hotkey} 키를 누르거나 클릭하여 끄기)",
   "titlebar.tooltip.overlayOff": "오버레이 꺼짐 ({hotkey} 키를 누르거나 클릭하여 켜기)",
   "titlebar.tooltip.overlayOnNoHotkey": "오버레이 켜짐 (클릭하여 끄기)",
-  "titlebar.tooltip.overlayOffNoHotkey": "오버레이 꺼짐 (클릭하여 켜기)"
+  "titlebar.tooltip.overlayOffNoHotkey": "오버레이 꺼짐 (클릭하여 켜기)",
+  "syndicates.showNegative": "음수 평판 표시",
+  "syndicates.hideNegative": "음수 평판 숨기기"
 }

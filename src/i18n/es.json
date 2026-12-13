@@ -2730,5 +2730,7 @@
   "titlebar.tooltip.overlayOn": "Overlays activados (pulsa {hotkey} o haz clic para apagar)",
   "titlebar.tooltip.overlayOff": "Overlays desactivados (pulsa {hotkey} o haz clic para encender)",
   "titlebar.tooltip.overlayOnNoHotkey": "Overlays activados (haz clic para apagar)",
-  "titlebar.tooltip.overlayOffNoHotkey": "Overlays desactivados (haz clic para encender)"
+  "titlebar.tooltip.overlayOffNoHotkey": "Overlays desactivados (haz clic para encender)",
+  "syndicates.showNegative": "Mostrar negativas",
+  "syndicates.hideNegative": "Ocultar negativas"
 }

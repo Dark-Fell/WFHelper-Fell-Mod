@@ -16,6 +16,10 @@
   } from "../lib/syndicates/rankup.js";
   import { costCurrency } from "../lib/syndicates/currency.js";
   import { localizeSyndicates } from "../lib/syndicates/names.js";
+  import {
+    isDailyStandingCapped,
+    partitionSyndicateCards,
+  } from "../lib/syndicates/standingFilters.js";
   import { SYNDICATE_RANKS } from "../data/syndicateRanks.js";
   import { componentOwnership, inventoryData, itemDb, syndicateNames } from "../stores/data.js";
   import { activeItem } from "../stores/modals.js";
@@ -77,8 +81,22 @@
     }),
   );
 
+  let showNegative = $state(false);
+
+  const partitioned = $derived(partitionSyndicateCards(cards, showNegative));
+  const negativeCount = $derived(partitioned.negativeCount);
+  const visibleCards = $derived(partitioned.visibleCards);
+  const cappedCards = $derived(partitioned.cappedCards);
+
+  const activeGroups = $derived(
+    GROUPS.map((group) => ({
+      ...group,
+      rows: partitioned.activeCards.filter((card) => card.meta.kind === group.kind),
+    })).filter((group) => group.rows.length > 0),
+  );
+
   const plans = $derived(
-    cards
+    visibleCards
       .filter((card) => card.goal !== null && card.steps.length > 0)
       .map(
         (card): SyndicateGoalPlan => ({
@@ -121,11 +139,158 @@
   }
 </script>
 
+{#snippet syndicateCard(card: SyndicateCard)}
+  {@const capped = isDailyStandingCapped(card.status)}
+  <article data-syndicate-card={card.meta.tag}>
+    <ThemedPanel className="flex flex-col gap-2 p-3">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span class="text-sm font-semibold text-text-primary">{card.meta.name}</span>
+        <span class="text-xs text-text-muted">
+          {#if card.status.title}
+            {$tr("browse.rankValue", { value: String(card.status.level) })} ·
+            {card.status.title}
+          {:else}
+            {$tr("syndicates.unranked")}
+          {/if}
+        </span>
+        <div class="ml-auto flex items-center gap-2">
+          {#if card.status.dailyRemaining !== null}
+            <span
+              class="daily-badge {capped ? 'daily-badge-capped' : 'daily-badge-available'}"
+              data-syndicate-daily={capped ? "capped" : "available"}
+            >
+              {card.status.dailyRemaining > 0
+                ? $tr("dailies.standingLeft", {
+                    amount: formatNumber(card.status.dailyRemaining, $locale),
+                  })
+                : $tr("syndicates.dailyCapped")}
+            </span>
+          {/if}
+          <WikiButton wikiUrl={null} fallbackName={card.meta.wikiPage} />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="standing-track h-1.5 flex-1 rounded-full">
+          <div class="standing-fill h-full rounded-full" style="width:{card.percent}%"></div>
+        </div>
+        <span class="whitespace-nowrap text-xs text-text-muted">
+          {#if card.status.nextLevel === null}
+            {$tr("syndicates.maxRank")}
+          {:else}
+            {$tr("syndicates.toNextRank", {
+              amount: formatNumber(card.status.standingToNext, $locale),
+              level: String(card.status.nextLevel),
+            })}
+          {/if}
+        </span>
+      </div>
+
+      {#if card.targets.length > 0}
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs text-text-muted">{$tr("syndicates.target")}</span>
+          {#each card.targets as level (level)}
+            <ThemedButton
+              size="compact"
+              active={card.goal === level}
+              onClick={() => toggleGoal(card.meta.tag, level, card.goal)}
+            >
+              <span data-syndicate-goal={level}>{level}</span>
+            </ThemedButton>
+          {/each}
+        </div>
+      {/if}
+
+      {#each card.steps as step (step.level)}
+        <div
+          class="flex flex-col gap-1 border-t border-[color:var(--ui-panel-border)] pt-2"
+          data-syndicate-step={step.level}
+        >
+          <div class="flex flex-wrap items-baseline gap-x-2 text-xs">
+            <!-- Only rank 0 is untitled, and it is a real step: leaving
+                 rank -1 is what it pays for. DE calls that rank Neutral.
+                 Keyed on the level, since a titles gap also empties title. -->
+            <span class="font-semibold text-text-secondary">
+              {$tr("syndicates.stepTitle", {
+                level: String(step.level),
+                title: step.level === 0 ? $tr("syndicates.neutralRank") : step.title,
+              })}
+            </span>
+            <span class="text-text-muted">
+              {$tr("dailies.standing", {
+                amount: formatNumber(step.standingNeeded, $locale),
+              })}
+            </span>
+            {#if step.initiation}
+              <span class="text-warning">
+                {$tr("syndicates.initiationIncluded")}
+              </span>
+            {/if}
+          </div>
+
+          <div class="flex flex-wrap items-start gap-x-2 gap-y-2">
+            {#if step.costUnknown}
+              <span class="text-xs text-text-muted" data-step-cost-unknown>
+                {$tr("syndicates.costUnknown")}
+              </span>
+            {:else if step.credits > 0}
+              {@const currency = costCurrency(card.meta)}
+              <ItemTile
+                tileKey={currency.tileKey}
+                imageUrl={currencyIcon(currency.iconItemType)}
+                label={$tr(currency.labelKey)}
+                count={totals.credits.known
+                  ? $tr(
+                      "syndicates.ownedOfNeeded",
+                      formatOwnedNeeded(totals.credits.owned, step.credits, $locale),
+                    )
+                  : formatNumber(step.credits, $locale)}
+                enough={!totals.credits.known || totals.credits.owned >= step.credits}
+              />
+            {/if}
+            {#each step.items as item (item.itemType)}
+              {@const have = owned.get(item.itemType) ?? 0}
+              {@const label = db[item.itemType]?.displayName ?? item.name}
+              <ItemTile
+                tileKey={item.itemType}
+                imageUrl={db[item.itemType]?.imageUrl ?? null}
+                {label}
+                auditKey={item.name}
+                count={$tr(
+                  "syndicates.ownedOfNeeded",
+                  formatOwnedNeeded(have, item.count, $locale),
+                )}
+                enough={have >= item.count}
+                missingKey={have < item.count ? item.itemType : null}
+                onOpen={db[item.itemType]
+                  ? () => openItem(item.itemType)
+                  : () => openWiki(item.name)}
+              />
+            {/each}
+          </div>
+        </div>
+      {/each}
+    </ThemedPanel>
+  </article>
+{/snippet}
+
 <section class="view active" data-syndicates-view>
   <div class="view-header">
     <h2>{$tr("common.syndicates")}</h2>
     <span class="text-xs text-text-muted">{$tr("syndicates.hint")}</span>
     <div class="ml-auto flex items-center gap-2">
+      <ThemedButton
+        active={showNegative}
+        disabled={!inv || negativeCount === 0}
+        onClick={() => (showNegative = !showNegative)}
+      >
+        <span data-syndicates-toggle-negative>
+          {showNegative
+            ? $tr("syndicates.hideNegative")
+            : $tr("syndicates.showNegative")}{#if negativeCount > 0}
+            &nbsp;({negativeCount}){/if}
+        </span>
+      </ThemedButton>
       <ThemedButton disabled={!hasGoals} onClick={clearSyndicateGoals}>
         {$tr("syndicates.clearGoals")}
       </ThemedButton>
@@ -141,149 +306,26 @@
          panel, which has to stick against #content instead. -->
     <div class="grid grid-cols-1 gap-3 p-1 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div class="flex flex-col gap-4">
-        {#each GROUPS as group (group.kind)}
-          {@const rows = cards.filter((card) => card.meta.kind === group.kind)}
-          {#if rows.length > 0}
-            <div class="flex flex-col gap-2">
-              <h3 class="m-0 text-xs font-semibold uppercase tracking-wide text-text-muted">
-                {$tr(group.labelKey)}
-              </h3>
-              {#each rows as card (card.meta.tag)}
-                <article data-syndicate-card={card.meta.tag}>
-                  <ThemedPanel className="flex flex-col gap-2 p-3">
-                    <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                      <span class="text-sm font-semibold text-text-primary">{card.meta.name}</span>
-                      <span class="text-xs text-text-muted">
-                        {#if card.status.title}
-                          {$tr("browse.rankValue", { value: String(card.status.level) })} ·
-                          {card.status.title}
-                        {:else}
-                          {$tr("syndicates.unranked")}
-                        {/if}
-                      </span>
-                      <div class="ml-auto flex items-center gap-2">
-                        {#if card.status.dailyRemaining !== null}
-                          <span class="text-xs text-text-muted" data-syndicate-daily>
-                            {card.status.dailyRemaining > 0
-                              ? $tr("dailies.standingLeft", {
-                                  amount: formatNumber(card.status.dailyRemaining, $locale),
-                                })
-                              : $tr("syndicates.dailyCapped")}
-                          </span>
-                        {/if}
-                        <WikiButton wikiUrl={null} fallbackName={card.meta.wikiPage} />
-                      </div>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                      <div class="standing-track h-1.5 flex-1 rounded-full">
-                        <div
-                          class="standing-fill h-full rounded-full"
-                          style="width:{card.percent}%"
-                        ></div>
-                      </div>
-                      <span class="whitespace-nowrap text-xs text-text-muted">
-                        {#if card.status.nextLevel === null}
-                          {$tr("syndicates.maxRank")}
-                        {:else}
-                          {$tr("syndicates.toNextRank", {
-                            amount: formatNumber(card.status.standingToNext, $locale),
-                            level: String(card.status.nextLevel),
-                          })}
-                        {/if}
-                      </span>
-                    </div>
-
-                    {#if card.targets.length > 0}
-                      <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="text-xs text-text-muted">{$tr("syndicates.target")}</span>
-                        {#each card.targets as level (level)}
-                          <ThemedButton
-                            size="compact"
-                            active={card.goal === level}
-                            onClick={() => toggleGoal(card.meta.tag, level, card.goal)}
-                          >
-                            <span data-syndicate-goal={level}>{level}</span>
-                          </ThemedButton>
-                        {/each}
-                      </div>
-                    {/if}
-
-                    {#each card.steps as step (step.level)}
-                      <div
-                        class="flex flex-col gap-1 border-t border-[color:var(--ui-panel-border)] pt-2"
-                        data-syndicate-step={step.level}
-                      >
-                        <div class="flex flex-wrap items-baseline gap-x-2 text-xs">
-                          <!-- Only rank 0 is untitled, and it is a real step: leaving
-                               rank -1 is what it pays for. DE calls that rank Neutral.
-                               Keyed on the level, since a titles gap also empties title. -->
-                          <span class="font-semibold text-text-secondary">
-                            {$tr("syndicates.stepTitle", {
-                              level: String(step.level),
-                              title: step.level === 0 ? $tr("syndicates.neutralRank") : step.title,
-                            })}
-                          </span>
-                          <span class="text-text-muted">
-                            {$tr("dailies.standing", {
-                              amount: formatNumber(step.standingNeeded, $locale),
-                            })}
-                          </span>
-                          {#if step.initiation}
-                            <span class="text-warning">
-                              {$tr("syndicates.initiationIncluded")}
-                            </span>
-                          {/if}
-                        </div>
-
-                        <div class="flex flex-wrap items-start gap-x-2 gap-y-2">
-                          {#if step.costUnknown}
-                            <span class="text-xs text-text-muted" data-step-cost-unknown>
-                              {$tr("syndicates.costUnknown")}
-                            </span>
-                          {:else if step.credits > 0}
-                            {@const currency = costCurrency(card.meta)}
-                            <ItemTile
-                              tileKey={currency.tileKey}
-                              imageUrl={currencyIcon(currency.iconItemType)}
-                              label={$tr(currency.labelKey)}
-                              count={totals.credits.known
-                                ? $tr(
-                                    "syndicates.ownedOfNeeded",
-                                    formatOwnedNeeded(totals.credits.owned, step.credits, $locale),
-                                  )
-                                : formatNumber(step.credits, $locale)}
-                              enough={!totals.credits.known || totals.credits.owned >= step.credits}
-                            />
-                          {/if}
-                          {#each step.items as item (item.itemType)}
-                            {@const have = owned.get(item.itemType) ?? 0}
-                            {@const label = db[item.itemType]?.displayName ?? item.name}
-                            <ItemTile
-                              tileKey={item.itemType}
-                              imageUrl={db[item.itemType]?.imageUrl ?? null}
-                              {label}
-                              auditKey={item.name}
-                              count={$tr(
-                                "syndicates.ownedOfNeeded",
-                                formatOwnedNeeded(have, item.count, $locale),
-                              )}
-                              enough={have >= item.count}
-                              missingKey={have < item.count ? item.itemType : null}
-                              onOpen={db[item.itemType]
-                                ? () => openItem(item.itemType)
-                                : () => openWiki(item.name)}
-                            />
-                          {/each}
-                        </div>
-                      </div>
-                    {/each}
-                  </ThemedPanel>
-                </article>
-              {/each}
-            </div>
-          {/if}
+        {#each activeGroups as group (group.kind)}
+          <div class="flex flex-col gap-2">
+            <h3 class="m-0 text-xs font-semibold uppercase tracking-wide text-text-muted">
+              {$tr(group.labelKey)}
+            </h3>
+            {#each group.rows as card (card.meta.tag)}
+              {@render syndicateCard(card)}
+            {/each}
+          </div>
         {/each}
+        {#if cappedCards.length > 0}
+          <div class="flex flex-col gap-2" data-syndicates-capped-group>
+            <h3 class="m-0 text-xs font-semibold uppercase tracking-wide text-danger">
+              {$tr("syndicates.dailyCapped")}
+            </h3>
+            {#each cappedCards as card (card.meta.tag)}
+              {@render syndicateCard(card)}
+            {/each}
+          </div>
+        {/if}
       </div>
 
       <!-- The 0.5rem is the sticky top (top-1) plus the wrapper's own bottom
@@ -390,6 +432,27 @@
     background: color-mix(in srgb, var(--text-muted) 25%, transparent);
   }
   .standing-fill {
-    background: var(--accent);
+    background: var(--view-accent, var(--accent));
+  }
+  .daily-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .daily-badge-available {
+    border-color: var(--view-accent-dim, var(--accent-dim));
+    background: var(--view-accent-glow, var(--accent-glow));
+    color: var(--view-accent-bright, var(--accent-bright));
+  }
+  .daily-badge-capped {
+    border-color: var(--danger-dim);
+    background: var(--danger-bg);
+    color: var(--danger);
   }
 </style>
