@@ -2730,5 +2730,6 @@
   "titlebar.tooltip.overlayOnNoHotkey": "Overlays activados (haz clic para apagar)",
   "titlebar.tooltip.overlayOffNoHotkey": "Overlays desactivados (haz clic para encender)",
   "syndicates.showNegative": "Mostrar negativas",
-  "syndicates.hideNegative": "Ocultar negativas"
+  "syndicates.hideNegative": "Ocultar negativas",
+  "inventory.hideHighRankMods": "Ocultar mods de rango 3 o superior"
 }

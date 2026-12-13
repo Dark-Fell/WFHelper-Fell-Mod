@@ -2833,5 +2833,6 @@
   "titlebar.tooltip.overlayOnNoHotkey": "浮窗已开启（点击关闭）",
   "titlebar.tooltip.overlayOffNoHotkey": "浮窗已关闭（点击开启）",
   "syndicates.showNegative": "显示负面声望",
-  "syndicates.hideNegative": "隐藏负面声望"
+  "syndicates.hideNegative": "隐藏负面声望",
+  "inventory.hideHighRankMods": "隐藏 3 级及以上的 Mod"
 }
