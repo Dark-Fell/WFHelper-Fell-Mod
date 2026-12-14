@@ -36,6 +36,7 @@ type OverlayCtx = {
   plannerOverlayWindow?: import("electron").BrowserWindow | null;
   overlayInteractionHotkeyRegistered: string | null;
   rivenRescanHotkeyRegistered: string | null;
+  overlaysToggleHotkeyRegistered?: string | null;
   overlayInteractiveMode: boolean;
 };
 
@@ -56,6 +57,7 @@ type OverlaySettingsControllerOptions = {
   onRelicRewardTrigger: (source?: string) => void;
   onToggleOverlayInteractionMode: (source?: string) => void;
   onRivenRescanTrigger: (source?: string) => void;
+  onOverlaysToggleTrigger?: (source?: string) => void;
   configureWarframeLifecycle: (enabled: boolean) => Promise<void>;
   /** A free-roam job's English title from its path, kept on a new watch. */
   bountyJobTitle?: (jobType: string) => string | null;
@@ -111,6 +113,7 @@ export function createOverlaySettingsController(options: OverlaySettingsControll
     onRelicRewardTrigger,
     onToggleOverlayInteractionMode,
     onRivenRescanTrigger,
+    onOverlaysToggleTrigger,
   } = options;
 
   function normalizeFissureAlerts(
@@ -230,6 +233,12 @@ export function createOverlaySettingsController(options: OverlaySettingsControll
       rivenRescanHotkey: normalizeHotkey(
         candidate.rivenRescanHotkey ?? defaults.rivenRescanHotkey,
         String(defaults.rivenRescanHotkey),
+      ),
+      overlaysEnabled: booleanSetting("overlaysEnabled"),
+      overlaysToggleHotkeyEnabled: booleanSetting("overlaysToggleHotkeyEnabled"),
+      overlaysToggleHotkey: normalizeHotkey(
+        candidate.overlaysToggleHotkey ?? defaults.overlaysToggleHotkey,
+        String(defaults.overlaysToggleHotkey),
       ),
       worldNotificationsEnabled: booleanSetting("worldNotificationsEnabled"),
       cycleAlerts: normalizeCycleAlerts(candidate.cycleAlerts, defaults.cycleAlerts),
@@ -380,10 +389,21 @@ export function createOverlaySettingsController(options: OverlaySettingsControll
     ctx.rivenRescanHotkeyRegistered = null;
   }
 
+  function unregisterOverlaysToggleHotkey(): void {
+    if (!ctx.overlaysToggleHotkeyRegistered) return;
+    try {
+      globalShortcut.unregister(ctx.overlaysToggleHotkeyRegistered);
+    } catch (err) {
+      log.warn("[OverlaysToggleHotkey] unregister failed:", normalizeErrorMessage(err));
+    }
+    ctx.overlaysToggleHotkeyRegistered = null;
+  }
+
   function unregisterOverlayHotkey(): void {
     unregisterOverlayTriggerHotkey();
     unregisterOverlayInteractionHotkey();
     unregisterRivenRescanHotkey();
+    unregisterOverlaysToggleHotkey();
   }
 
   function registerOverlayTriggerHotkey(): boolean {
@@ -470,6 +490,32 @@ export function createOverlaySettingsController(options: OverlaySettingsControll
     }
   }
 
+  function registerOverlaysToggleHotkey(): boolean {
+    unregisterOverlaysToggleHotkey();
+
+    if (!onOverlaysToggleTrigger || !ctx.overlaySettings.overlaysToggleHotkeyEnabled) {
+      log.info("[OverlaysToggleHotkey] disabled");
+      return false;
+    }
+
+    const accelerator = String(ctx.overlaySettings.overlaysToggleHotkey || "");
+    if (!accelerator) return false;
+
+    try {
+      const ok = globalShortcut.register(accelerator, () => onOverlaysToggleTrigger("hotkey"));
+      if (!ok) {
+        log.warn("[OverlaysToggleHotkey] register failed:", accelerator);
+        return false;
+      }
+      ctx.overlaysToggleHotkeyRegistered = accelerator;
+      log.info("[OverlaysToggleHotkey] registered:", accelerator);
+      return true;
+    } catch (err) {
+      log.warn("[OverlaysToggleHotkey] invalid shortcut:", accelerator, normalizeErrorMessage(err));
+      return false;
+    }
+  }
+
   // Hotkeys are only held while Warframe runs; main drives this via setHotkeysActive.
   let hotkeysActive = false;
 
@@ -481,7 +527,8 @@ export function createOverlaySettingsController(options: OverlaySettingsControll
     const triggerOk = registerOverlayTriggerHotkey();
     const interactionOk = registerOverlayInteractionHotkey();
     const rescanOk = registerRivenRescanHotkey();
-    return triggerOk || interactionOk || rescanOk;
+    const toggleOk = registerOverlaysToggleHotkey();
+    return triggerOk || interactionOk || rescanOk || toggleOk;
   }
 
   function setHotkeysActive(active: boolean): void {

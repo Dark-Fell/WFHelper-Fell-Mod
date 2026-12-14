@@ -3173,5 +3173,15 @@
   "customTimers.summaryDaily": "Jeden Tag um {time}",
   "customTimers.summaryDailyUtc": "Jeden Tag um {time} UTC",
   "customTimers.summaryWeekly": "Jeden {day} um {time}",
-  "customTimers.summaryWeeklyUtc": "Jeden {day} um {time} UTC"
+  "customTimers.summaryWeeklyUtc": "Jeden {day} um {time} UTC",
+  "settings.overlaysToggleHotkeyEnabled": "Hotkey für alle Overlays aktivieren",
+  "settings.overlaysToggleHotkeyHint": "Schaltet alle In-Game-Overlays ein oder aus, ohne einzelne Overlay-Haken zu ändern.",
+  "settings.overlaysToggleHotkey": "Alle Overlays umschalten",
+  "settings.overlaysToggleHotkeyPlaceholder": "Klicken und Taste drücken (z. B. F10)",
+  "titlebar.overlayOn": "Overlay AN",
+  "titlebar.overlayOff": "Overlay AUS",
+  "titlebar.tooltip.overlayOn": "Overlays aktiviert ({hotkey} drücken oder klicken zum Ausschalten)",
+  "titlebar.tooltip.overlayOff": "Overlays deaktiviert ({hotkey} drücken oder klicken zum Einschalten)",
+  "titlebar.tooltip.overlayOnNoHotkey": "Overlays aktiviert (klicken zum Ausschalten)",
+  "titlebar.tooltip.overlayOffNoHotkey": "Overlays deaktiviert (klicken zum Einschalten)"
 }
