@@ -2932,5 +2932,6 @@
   "titlebar.tooltip.overlayOff": "Overlays desactivados (pulsa {hotkey} o haz clic para encender)",
   "titlebar.tooltip.overlayOnNoHotkey": "Overlays activados (haz clic para apagar)",
   "titlebar.tooltip.overlayOffNoHotkey": "Overlays desactivados (haz clic para encender)",
-  "orderbook.inGameOnly": "Solo en partida"
+  "orderbook.inGameOnly": "Solo en partida",
+  "inventory.hideHighRankMods": "Ocultar mods de rango 3 o superior"
 }

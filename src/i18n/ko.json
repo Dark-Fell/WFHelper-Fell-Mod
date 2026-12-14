@@ -2816,5 +2816,6 @@
   "titlebar.tooltip.overlayOff": "오버레이 꺼짐 ({hotkey} 키를 누르거나 클릭하여 켜기)",
   "titlebar.tooltip.overlayOnNoHotkey": "오버레이 켜짐 (클릭하여 끄기)",
   "titlebar.tooltip.overlayOffNoHotkey": "오버레이 꺼짐 (클릭하여 켜기)",
-  "orderbook.inGameOnly": "게임 중만"
+  "orderbook.inGameOnly": "게임 중만",
+  "inventory.hideHighRankMods": "3랭크 이상 모드 숨기기"
 }
