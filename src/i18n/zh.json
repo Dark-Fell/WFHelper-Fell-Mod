@@ -1199,7 +1199,7 @@
   "orderbook.noActiveListings": "未找到有效的挂单。",
   "orderbook.noBuyOrders": "没有求购订单",
   "orderbook.noSellOrders": "没有出售订单",
-  "orderbook.offlineHidden": "筛选器已隐藏 {count} 个离线订单",
+  "orderbook.offlineHidden": "筛选器已隐藏 {count} 个非游戏中订单",
   "orderbook.noSlug": "该物品没有可用的市场标识符。",
   "orderbook.openWfm": "打开 WFM",
   "orderbook.perTrade": "{count} 件共 {platinum} 白金",
@@ -3180,5 +3180,6 @@
   "titlebar.tooltip.overlayOn": "浮窗已开启（按 {hotkey} 或点击关闭）",
   "titlebar.tooltip.overlayOff": "浮窗已关闭（按 {hotkey} 或点击开启）",
   "titlebar.tooltip.overlayOnNoHotkey": "浮窗已开启（点击关闭）",
-  "titlebar.tooltip.overlayOffNoHotkey": "浮窗已关闭（点击开启）"
+  "titlebar.tooltip.overlayOffNoHotkey": "浮窗已关闭（点击开启）",
+  "orderbook.inGameOnly": "仅限游戏中"
 }
