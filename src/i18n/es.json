@@ -1098,7 +1098,7 @@
   "orderbook.noActiveListings": "No se han encontrado anuncios activos.",
   "orderbook.noBuyOrders": "No hay pedidos de compra",
   "orderbook.noSellOrders": "No hay pedidos de venta",
-  "orderbook.offlineHidden": "{count} desconectados, ocultos por el filtro",
+  "orderbook.offlineHidden": "{count} fuera de partida, ocultos por el filtro",
   "orderbook.noSlug": "No hay identificador de mercado disponible para este objeto.",
   "orderbook.openWfm": "Abrir WFM",
   "orderbook.perTrade": "{platinum}p por {count}",
@@ -2931,5 +2931,6 @@
   "titlebar.tooltip.overlayOn": "Overlays activados (pulsa {hotkey} o haz clic para apagar)",
   "titlebar.tooltip.overlayOff": "Overlays desactivados (pulsa {hotkey} o haz clic para encender)",
   "titlebar.tooltip.overlayOnNoHotkey": "Overlays activados (haz clic para apagar)",
-  "titlebar.tooltip.overlayOffNoHotkey": "Overlays desactivados (haz clic para encender)"
+  "titlebar.tooltip.overlayOffNoHotkey": "Overlays desactivados (haz clic para encender)",
+  "orderbook.inGameOnly": "Solo en partida"
 }
