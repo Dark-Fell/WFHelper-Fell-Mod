@@ -33,6 +33,7 @@ function defaultFilters(): SharedFiltersState {
     equipped: "all",
     leveledUp: "all",
     owned: "all",
+    hideHighRankMods: false,
     subsumed: "all",
     foundryState: "all",
   };

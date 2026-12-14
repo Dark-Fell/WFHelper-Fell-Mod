@@ -3181,5 +3181,6 @@
   "titlebar.tooltip.overlayOff": "浮窗已关闭（按 {hotkey} 或点击开启）",
   "titlebar.tooltip.overlayOnNoHotkey": "浮窗已开启（点击关闭）",
   "titlebar.tooltip.overlayOffNoHotkey": "浮窗已关闭（点击开启）",
-  "orderbook.inGameOnly": "仅限游戏中"
+  "orderbook.inGameOnly": "仅限游戏中",
+  "inventory.hideHighRankMods": "隐藏 3 级及以上的 Mod"
 }

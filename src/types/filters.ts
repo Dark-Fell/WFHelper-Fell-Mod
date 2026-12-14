@@ -53,7 +53,8 @@ export type FilterControlId =
   | "minAmount"
   | "equipped"
   | "leveledUp"
-  | "owned";
+  | "owned"
+  | "hideHighRankMods";
 
 /** Per-scope bar customization. Ids only: labels and values stay derived. */
 export interface FilterLayout {
@@ -79,6 +80,8 @@ export interface SharedFiltersState {
   equipped: YesNoFilterMode;
   leveledUp: YesNoFilterMode;
   owned: YesNoFilterMode;
+  /** Hides mods whose current rank is 3 or higher (X in the X/Y display). */
+  hideHighRankMods?: boolean;
   subsumed: YesNoFilterMode;
   foundryState: FoundryStateFilterMode;
 }

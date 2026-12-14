@@ -92,6 +92,8 @@ interface FilterableItem {
   masteryXpRemaining?: number | null;
   /** Undefined when no foundry state applies (already owned and mastered). */
   foundryState?: FoundryState | undefined;
+  /** Groups the inventory tab builds: "mods", "arcanes", "relics", ... */
+  inventoryGroup?: string;
   /** A blueprint for a part of something bigger, rather than the thing itself. */
   looseComponent?: boolean;
 }
@@ -252,6 +254,16 @@ export function matchesSharedFilters(item: FilterableItem, filters: SharedFilter
   if (!matchesYesNo(filters.favorite, item.favorite)) return false;
   if (!matchesYesNo(filters.equipped, item.equipped)) return false;
   if (!matchesYesNo(filters.leveledUp, item.leveledUp)) return false;
+  // The X in X/Y is the mod's current rank, not its max, so only mod rows are
+  // touched: a weapon at rank 30 in the Everything tab stays put.
+  if (
+    filters.hideHighRankMods &&
+    item.inventoryGroup === "mods" &&
+    typeof item.rank === "number" &&
+    item.rank >= 3
+  ) {
+    return false;
+  }
   // "Not ready" removes exactly the rows you could act on - a finished build to
   // claim and a blueprint whose parts are all owned - and leaves the rest.
   if (filters.foundryState === "claimable" && item.foundryState !== "claimable") return false;
@@ -349,6 +361,7 @@ export const FILTER_CONTROL_IDS: readonly FilterControlId[] = [
   "equipped",
   "leveledUp",
   "owned",
+  "hideHighRankMods",
 ];
 
 // The bar keeps its two rows: basic controls always render before advanced ones,
@@ -389,6 +402,7 @@ export const FILTER_CONTROL_FIELDS: Record<FilterControlId, readonly (keyof Shar
     equipped: ["equipped"],
     leveledUp: ["leveledUp"],
     owned: ["owned"],
+    hideHighRankMods: ["hideHighRankMods"],
   };
 
 export const FILTER_CONTROL_LABEL_KEYS: Record<FilterControlId, MessageKey> = {
@@ -410,6 +424,7 @@ export const FILTER_CONTROL_LABEL_KEYS: Record<FilterControlId, MessageKey> = {
   equipped: "common.equippedModsOnly",
   leveledUp: "filters.leveledUpLabel",
   owned: "common.owned",
+  hideHighRankMods: "inventory.hideHighRankMods",
 };
 
 /** What each scope's views actually let the bar render, mirroring the props they
@@ -430,6 +445,7 @@ export const FILTER_CONTROL_SUPPORT: Record<FilterScope, readonly FilterControlI
     "equipped",
     "leveledUp",
     "owned",
+    "hideHighRankMods",
   ],
   mastery: ["search", "prime", "mastery", "foundryState", "vaulted", "subsumed", "sort"],
   market: ["search", "sort"],

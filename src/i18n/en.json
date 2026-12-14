@@ -3202,5 +3202,6 @@
   "titlebar.tooltip.overlayOff": "Overlays disabled (press {hotkey} or click to turn on)",
   "titlebar.tooltip.overlayOnNoHotkey": "Overlays enabled (click to turn off)",
   "titlebar.tooltip.overlayOffNoHotkey": "Overlays disabled (click to turn on)",
-  "orderbook.inGameOnly": "In-game only"
+  "orderbook.inGameOnly": "In-game only",
+  "inventory.hideHighRankMods": "Hide mods at rank 3 or higher"
 }
